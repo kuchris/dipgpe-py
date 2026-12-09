@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examples Gallery — DipGPE</title>
+  <meta name="description" content="12 runnable Python examples for DipGPE: harmonic modes, solitons, 2D quantum turbulence, 3D vortex ring reconnection, 164Dy supersolids, BdG spectra, saddle barriers, full SPGPE, and finite-T HFB–Popov." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <!-- Sticky Library Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html" aria-label="DipGPE Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1.8" opacity="0.28" />
+            <circle cx="14" cy="9.2" r="2.7" fill="currentColor" />
+            <circle cx="9.6" cy="16.8" r="2.7" fill="currentColor" opacity="0.82" />
+            <circle cx="18.4" cy="16.8" r="2.7" fill="currentColor" opacity="0.82" />
+            <path d="M14 9.2 L9.6 16.8 L18.4 16.8 Z" stroke="currentColor" stroke-width="1.3" opacity="0.55" />
+          </svg>
+        </span>
+        <span class="brand-name">DipGPE</span>
+        <span class="version-pill">v0.1.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html#features">Features</a>
+        <a href="index.html#physics">Equations</a>
+        <a href="index.html#theory">Theory</a>
+        <a href="examples.html" class="nav-active" aria-current="page">Examples</a>
+        <a href="index.html#api">API</a>
+        <a href="index.html#validation">Validation</a>
+        <a href="index.html#citation">Cite</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-doc-link" href="https://github.com/kuchris/dipgpe-py" target="_blank" rel="noopener" title="DipGPE on GitHub">GitHub</a>
+        <a class="nav-doc-link" href="https://github.com/kuchris/dipgpe-py/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener" title="User Guide Markdown">User Guide</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle light / dark theme">
+          <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="10" cy="10" r="3.5" />
+            <path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M15.5 4.5l-1.4 1.4M5.9 14.1l-1.4 1.4" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M16.5 11.7A6.8 6.8 0 0 1 8.3 3.5a6.8 6.8 0 1 0 8.2 8.2Z" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Examples Hero -->
+    <section class="page-hero">
+      <div class="container">
+        <div class="page-hero-top">
+          <a class="back-link" href="index.html">← Back to DipGPE Overview</a>
+          <span class="badge badge-accent">12 Annotated Recipes · 1D / 2D / 3D</span>
+        </div>
+        <h1>DipGPE <span class="gradient-text">Examples Gallery</span></h1>
+        <p class="page-hero-lead">
+          Self-contained, runnable Python recipes spanning harmonic condensates, soliton collisions, 2D quantum turbulence,
+          3D vortex-ring reconnection, <sup>164</sup>Dy dipolar supersolids, Bloch Bogoliubov bands, saddle-point barriers,
+          full microscopic SPGPE, and finite-temperature HFB–Popov.
+        </p>
+
+        <!-- Search & Category Filter Toolbar -->
+        <div class="examples-toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" />
+              <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round" />
+            </svg>
+            <input id="ex-search" type="search" placeholder="Filter examples (e.g. soliton, vortex, supersolid, Twist, scattering, hfb_popov)..." aria-label="Filter examples" />
+          </div>
+          <div class="api-filters" id="ex-filters" role="group" aria-label="Filter examples by category">
+            <button class="filter-chip active" data-cat="all" type="button">All (12)</button>
+            <button class="filter-chip" data-cat="basics" type="button">Basics &amp; Dynamics</button>
+            <button class="filter-chip" data-cat="vortices" type="button">Vortices &amp; Turbulence</button>
+            <button class="filter-chip" data-cat="dipolar" type="button">Dipolar &amp; Supersolids</button>
+            <button class="filter-chip" data-cat="spectra" type="button">Spectra &amp; Barriers</button>
+            <button class="filter-chip" data-cat="thermal" type="button">Finite Temperature</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Gallery Layout: Sticky Sidebar Index + Annotated Example Cards -->
+    <section class="section">
+      <div class="container">
+        <div class="examples-layout">
+          <aside class="examples-sidebar" aria-label="Examples index">
+            <div class="sidebar-label">
+              <span>Recipes</span>
+              <span class="mono" id="ex-count">12 / 12</span>
+            </div>
+            <nav class="examples-toc" id="ex-toc"></nav>
+            <div class="sidebar-tip">
+              <strong>Run repository scripts live:</strong>
+              Most repository scripts accept <code>--live 8765</code> to stream live 2D/3D field previews and energy curves to your browser.
+            </div>
+          </aside>
+
+          <div class="examples-feed" id="ex-feed"></div>
+        </div>
+
+        <p class="api-empty hidden" id="ex-empty">No examples match your filter. Try clearing the search query or selecting "All".</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-name">DipGPE</span>
+        <span class="footer-sep">·</span>
+        <span>GPU Pseudo-Spectral eGPE Solver on PyTorch</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#theory">Theory</a>
+        <a href="examples.html">Examples</a>
+        <a href="index.html#api">API</a>
+        <a href="https://github.com/kuchris/dipgpe-py" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/kuchris/dipgpe-py/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/examples.js"></script>
+</body>
+</html>

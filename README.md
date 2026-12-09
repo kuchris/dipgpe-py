@@ -15,7 +15,7 @@ uniform periodic grids, written in Python on PyTorch (CUDA or CPU, 1D/2D/3D).
 - Provenance: every run records command, parameters, commit, environment,
   results and checksums (`dipgpe.runs`).
 
-Documentation: **[Website & Theory Guide](https://kuchris.github.io/dipgpe-py/)** · [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (user manual).
+Documentation: **[Website & Theory Guide](https://kuchris.github.io/dipgpe-py/)** · **[Examples Gallery](https://kuchris.github.io/dipgpe-py/examples.html)** · [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (user manual).
 
 ## Package layout
 
