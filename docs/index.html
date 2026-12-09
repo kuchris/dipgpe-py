@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DipGPE — GPU Pseudo-Spectral Gross–Pitaevskii Solver</title>
+  <meta name="description" content="A GPU pseudo-spectral Python library on PyTorch for extended Gross–Pitaevskii equations: dipolar supersolids, quantum droplets, vortices, Bogoliubov spectra, full SPGPE and finite-temperature HFB–Popov." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="assets/style.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Sticky Library Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="DipGPE Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1.8" opacity="0.28" />
+            <circle cx="14" cy="9.2" r="2.7" fill="currentColor" />
+            <circle cx="9.6" cy="16.8" r="2.7" fill="currentColor" opacity="0.82" />
+            <circle cx="18.4" cy="16.8" r="2.7" fill="currentColor" opacity="0.82" />
+            <path d="M14 9.2 L9.6 16.8 L18.4 16.8 Z" stroke="currentColor" stroke-width="1.3" opacity="0.55" />
+          </svg>
+        </span>
+        <span class="brand-name">DipGPE</span>
+        <span class="version-pill">v0.1.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#physics">Equations</a>
+        <a href="#theory">Theory</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#api">API</a>
+        <a href="#validation">Validation</a>
+        <a href="#citation">Cite</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="nav-doc-link" href="https://github.com/kuchris/dipgpe-py" target="_blank" rel="noopener" title="DipGPE on GitHub">GitHub</a>
+        <a class="nav-doc-link" href="https://github.com/kuchris/dipgpe-py/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener" title="User Guide Markdown">User Guide</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode" title="Toggle light / dark theme">
+          <svg class="icon-sun" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="10" cy="10" r="3.5" />
+            <path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M15.5 4.5l-1.4 1.4M5.9 14.1l-1.4 1.4" stroke-linecap="round" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M16.5 11.7A6.8 6.8 0 0 1 8.3 3.5a6.8 6.8 0 1 0 8.2 8.2Z" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="badge badge-accent">PyTorch · CUDA &amp; CPU</span>
+            <span class="badge">1D / 2D / 3D</span>
+            <span class="badge">Python 3.11+</span>
+            <span class="badge">MIT License</span>
+          </div>
+
+          <h1>GPU pseudo-spectral solver for <span class="gradient-text">extended Gross–Pitaevskii</span> physics.</h1>
+
+          <p class="hero-lead">
+            <strong>DipGPE</strong> is a fast, modular Python library for ultracold quantum gases on uniform periodic grids —
+            covering dipolar quantum droplets and supersolids, Lee–Huang–Yang fluctuations, rotating vortex lattices,
+            Bogoliubov–de Gennes spectra, saddle-point energy barriers, full microscopic SPGPE, and finite-temperature HFB–Popov.
+          </p>
+
+          <div class="install-box">
+            <div class="install-tabs" role="tablist" aria-label="Install method">
+              <button class="install-tab active" data-cmd="uv sync && uv run python examples/sample_run.py" role="tab" aria-selected="true">uv (recommended)</button>
+              <button class="install-tab" data-cmd="pip install -e ." role="tab" aria-selected="false">pip</button>
+            </div>
+            <div class="install-cmd-row">
+              <span class="prompt">$</span>
+              <code id="install-cmd">uv sync &amp;&amp; uv run python examples/sample_run.py</code>
+              <button class="copy-btn" data-copy-target="install-cmd" type="button">Copy</button>
+            </div>
+          </div>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#quickstart">Get Started</a>
+            <a class="btn btn-secondary" href="#theory">Physics &amp; Math Theory</a>
+            <a class="btn btn-ghost" href="#api">API Reference →</a>
+          </div>
+        </div>
+
+        <!-- Interactive Supersolid / Vortex Canvas Card -->
+        <div class="hero-visual">
+          <div class="visual-card">
+            <div class="visual-header">
+              <div class="visual-title-group">
+                <span class="live-dot"></span>
+                <span class="visual-title">Interactive 2D Supersolid &amp; Vortex Field</span>
+              </div>
+              <div class="visual-mode-btns" role="group" aria-label="Field view mode">
+                <button class="mode-btn active" data-view="density" type="button">|ψ|² Density</button>
+                <button class="mode-btn" data-view="phase" type="button">arg(ψ) Phase</button>
+                <button class="mode-btn" data-view="vortices" type="button">Vortices</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="field-canvas" width="440" height="320" aria-label="Animated 2D dipolar supersolid density and vortex phase field"></canvas>
+              <div class="canvas-legend" id="canvas-legend">
+                <span>Triangular droplet lattice · interstitial +1 vortices</span>
+                <span class="mono" id="canvas-readout">C = 0.82 · Ω = 0.67 ω⊥</span>
+              </div>
+            </div>
+            <div class="visual-controls">
+              <label class="slider-label">
+                <span>Supersolid contrast <em>C</em></span>
+                <input id="contrast-slider" type="range" min="0" max="100" value="82" />
+              </label>
+              <button id="anim-toggle" class="mini-btn" type="button">Pause</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Metrics Bar -->
+    <section class="metrics-strip">
+      <div class="container metrics-grid">
+        <div class="metric">
+          <div class="metric-value">16×–91×</div>
+          <div class="metric-label">Faster ground states via Riemannian CG vs. imaginary time</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value">Fused CUDA</div>
+          <div class="metric-label">Single pointwise kernel per substep via PyTorch jiterator</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value">355 Tests</div>
+          <div class="metric-label">Physics gates in complex64 &amp; complex128 (fast suite ~39 s)</div>
+        </div>
+        <div class="metric">
+          <div class="metric-value">512³ Grid</div>
+          <div class="metric-label">Fits on a single 16 GB GPU including FFT workspace</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features Grid -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Capabilities</span>
+          <h2>Built for quantitative quantum-gas research</h2>
+          <p>Every physics term plugs cleanly into one shared pseudo-spectral core — no duplicated code paths, full batching support, and reproducible run provenance.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Split-Step Fourier &amp; Fused Kernels</h3>
+            <p>Second-order <code>STRANG</code> and fourth-order <code>YOSHIDA4</code> schemes, exact rotating frame <code>−Ω L_z</code>, time-dependent ramps/stirrers, three-body loss, and batched evolution with fused CUDA kernels.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🧲</div>
+            <h3>Dipolar &amp; LHY Interactions</h3>
+            <p>FFT-convolved dipole–dipole kernels with analytic/quadrature <code>sphere</code>, <code>tube</code>, and <code>cylinder</code> cut-offs, <code>Quasi2DDipolar</code>, and Lima–Pelster <code>LHY</code> quantum fluctuations with <code>q5(ε_dd)</code>.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">⛰️</div>
+            <h3>Riemannian CG &amp; Saddle Barriers</h3>
+            <p>Preconditioned nonlinear CG on the norm sphere (<code>ground_state</code>) keeps metastable states intact; <code>mep.string_method</code> and Newton–MINRES <code>refine_saddle</code> locate exact nucleation saddles.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">〰️</div>
+            <h3>Matrix-Free Bogoliubov–de Gennes</h3>
+            <p>Block LOBPCG solver (<code>bdg.bogoliubov</code>) with Bloch quasi-momentum <em>q</em> for crystal excitation bands and superfluid sound speeds, plus <code>constrained_hessian</code> for Morse indices.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🌡️</div>
+            <h3>Full Microscopic SPGPE</h3>
+            <p>Simple-growth <code>γ</code> plus norm-conserving energy-damping/scattering <code>ε</code> (local &amp; 3D Rooney–Bradley–Blakie <code>1/|k|</code> kernel) with strict nonlinear Gibbs detailed balance, plus Bose-calibrated coloured noise.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">❄️</div>
+            <h3>Finite-<em>T</em> HFB–Popov &amp; Thermal LHY</h3>
+            <p>Self-consistent modal <code>hfb.hfb_popov</code> with exact semiclassical Hartree–Fock UV tail, plus 3D dipolar <code>hfb.ThermalFluctuation</code> free-energy term compatible with ground states, dynamics, and BdG.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Physics & Equations Explorer -->
+    <section id="physics" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Governing Equations</span>
+          <h2>Click any physical term to inspect its DipGPE class</h2>
+          <p>All models use dimensionless units (ℏ = <em>m</em> = 1, <em>k<sub>B</sub>T</em> → <em>T</em>), with <code>dipgpe.units.OscillatorUnits</code> converting effortlessly to and from SI (Bohr radii, Hz, atoms/μm).</p>
+        </div>
+
+        <div class="eq-tabs" role="tablist">
+          <button class="eq-tab active" data-eq="egpe" role="tab">Extended GPE</button>
+          <button class="eq-tab" data-eq="spgpe" role="tab">Full Microscopic SPGPE</button>
+          <button class="eq-tab" data-eq="hfb" role="tab">Finite-<em>T</em> HFB–Popov</button>
+        </div>
+
+        <div class="eq-stage">
+          <!-- eGPE equation -->
+          <div class="eq-panel active" id="eq-egpe">
+            <div class="equation-display">
+              <span class="eq-static"><em>i</em> ∂<sub><em>t</em></sub>ψ = [</span>
+              <button class="eq-token active" data-term="kinetic" type="button">−½∇²</button>
+              <span class="eq-op">+</span>
+              <button class="eq-token" data-term="potential" type="button"><em>V</em>(<strong>x</strong>, <em>t</em>)</button>
+              <span class="eq-op">+</span>
+              <button class="eq-token" data-term="contact" type="button"><em>g</em>(<em>t</em>)|ψ|²</button>
+              <span class="eq-op">+</span>
+              <button class="eq-token" data-term="dipolar" type="button">Φ<sub>dd</sub>[|ψ|²]</button>
+              <span class="eq-op">+</span>
+              <button class="eq-token" data-term="lhy" type="button">γ<sub>QF</sub>|ψ|³</button>
+              <span class="eq-op">−</span>
+              <button class="eq-token" data-term="rotation" type="button">Ω<em>L<sub>z</sub></em></button>
+              <span class="eq-op">−</span>
+              <button class="eq-token" data-term="loss" type="button"><em>i</em>(<em>L</em><sub>3</sub>/2)|ψ|⁴</button>
+              <span class="eq-static">] ψ</span>
+            </div>
+          </div>
+
+          <!-- SPGPE equation -->
+          <div class="eq-panel" id="eq-spgpe">
+            <div class="equation-display">
+              <span class="eq-static"><em>i</em> dψ = </span>
+              <button class="eq-token" data-term="projector" type="button">𝒫</button>
+              <span class="eq-static">{ [</span>
+              <button class="eq-token" data-term="growth" type="button">(1 − <em>i</em>γ)(<em>L</em> − μ)ψ</button>
+              <span class="eq-op">+</span>
+              <button class="eq-token" data-term="scattering" type="button"><em>V</em><sub>ε</sub>ψ</button>
+              <span class="eq-static">] d<em>t</em> + </span>
+              <button class="eq-token" data-term="noise" type="button">d<em>W</em><sub>γ</sub> + ψ ∘ d<em>U</em><sub>ε</sub></button>
+              <span class="eq-static">}</span>
+            </div>
+          </div>
+
+          <!-- HFB-Popov equation -->
+          <div class="eq-panel" id="eq-hfb">
+            <div class="equation-display">
+              <span class="eq-static">[ −½∇² + <em>V</em><sub>ext</sub> + </span>
+              <button class="eq-token" data-term="popov_mf" type="button"><em>g</em>(<em>n</em><sub>0</sub> + 2<em>ñ</em>) + Φ<sub>dd</sub>[<em>n</em><sub>0</sub> + <em>ñ</em>]</button>
+              <span class="eq-static">] ψ<sub>0</sub> = μψ<sub>0</sub>,&nbsp;&nbsp;</span>
+              <button class="eq-token" data-term="popov_modes" type="button"><em>ñ</em> = ∑(|<em>u<sub>j</sub></em>|² + |<em>v<sub>j</sub></em>|²) <em>n<sub>B</sub></em>(ω<sub><em>j</em></sub>) + <em>ñ</em><sub>sc</sub></button>
+            </div>
+          </div>
+
+          <!-- Inspector Card -->
+          <div class="term-inspector" id="term-inspector">
+            <div class="inspector-top">
+              <code class="inspector-class" id="insp-class">Implicit kinetic operator (Grid + SplitStep)</code>
+              <span class="inspector-tag" id="insp-tag">Exact in k-space</span>
+            </div>
+            <p class="inspector-desc" id="insp-desc">
+              Applied spectrally in Fourier space as exp(−i b τ k² / 2) using float64 wavenumbers, with no spatial discretization error for band-limited fields.
+            </p>
+            <pre class="inspector-code"><code id="insp-code">grid = dipgpe.Grid((256, 256), 16.0, dtype=torch.complex64, device="cuda")</code></pre>
+            <div class="inspector-footer">
+              <a href="#theory" id="insp-theory-link" class="inspector-theory-link">Read full physics &amp; mathematical derivation →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Physics & Mathematical Theory Reference -->
+    <section id="theory" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Physics &amp; Mathematical Theory</span>
+          <h2>First-principles derivations behind every DipGPE module</h2>
+          <p>Exact dimensionless conventions, analytical interaction kernels, Riemannian manifold geometry, Bogoliubov linearization, Schwinger–Keldysh KMS detailed balance, and finite-temperature quantum statistics.</p>
+        </div>
+
+        <div class="theory-layout">
+          <aside class="theory-sidebar" aria-label="Theory chapters">
+            <nav class="theory-nav" role="tablist" aria-orientation="vertical">
+              <button class="theory-tab active" data-chapter="egpe" role="tab" aria-selected="true" type="button">
+                <span class="chapter-num">01</span>
+                <span class="chapter-meta">
+                  <span class="chapter-title">eGPE, Units &amp; Interactions</span>
+                  <span class="chapter-sub">Dipolar cut-offs, LHY, rotation</span>
+                </span>
+              </button>
+              <button class="theory-tab" data-chapter="splitstep" role="tab" aria-selected="false" type="button">
+                <span class="chapter-num">02</span>
+                <span class="chapter-meta">
+                  <span class="chapter-title">Split-Step Fourier &amp; Stability</span>
+                  <span class="chapter-sub">Strang, Yoshida4, resonance bound</span>
+                </span>
+              </button>
+              <button class="theory-tab" data-chapter="optimization" role="tab" aria-selected="false" type="button">
+                <span class="chapter-num">03</span>
+                <span class="chapter-meta">
+                  <span class="chapter-title">Riemannian CG, MEP &amp; Saddles</span>
+                  <span class="chapter-sub">Sphere geodesics, string, MINRES</span>
+                </span>
+              </button>
+              <button class="theory-tab" data-chapter="bdg" role="tab" aria-selected="false" type="button">
+                <span class="chapter-num">04</span>
+                <span class="chapter-meta">
+                  <span class="chapter-title">Bogoliubov–de Gennes &amp; Superfluidity</span>
+                  <span class="chapter-sub">Bloch modes, LOBPCG, Leggett f_s</span>
+                </span>
+              </button>
+              <button class="theory-tab" data-chapter="spgpe" role="tab" aria-selected="false" type="button">
+                <span class="chapter-num">05</span>
+                <span class="chapter-meta">
+                  <span class="chapter-title">Keldysh QFT, KMS &amp; Full SPGPE</span>
+                  <span class="chapter-sub">No-Go theorem, γ + ε scattering</span>
+                </span>
+              </button>
+              <button class="theory-tab" data-chapter="hfb" role="tab" aria-selected="false" type="button">
+                <span class="chapter-num">06</span>
+                <span class="chapter-meta">
+                  <span class="chapter-title">Finite-T HFB–Popov, Thermal LHY &amp; Vortices</span>
+                  <span class="chapter-sub">Exact Bose stats, Helmholtz split</span>
+                </span>
+              </button>
+            </nav>
+          </aside>
+
+          <div class="theory-content">
+            <!-- Chapter 1: eGPE, Units & Interactions -->
+            <article class="theory-panel active" id="theory-egpe" role="tabpanel">
+              <div class="theory-kicker">Chapter 01 · Hamiltonian Formulation</div>
+              <h3>Extended Gross–Pitaevskii Equation, Dimensionless Units &amp; Interactions</h3>
+
+              <p>
+                DipGPE works in dimensionless units where \(\hbar = m = 1\) and thermal energies absorb Boltzmann's constant (\(k_B T \to T\)).
+                Choosing a reference trap frequency \(\omega\) defines the harmonic-oscillator length \(l = \sqrt{\hbar / (m\omega)}\),
+                time unit \(\omega^{-1}\), and energy unit \(\hbar\omega\) (implemented by <code>dipgpe.units.OscillatorUnits</code>).
+                The order parameter \(\psi(\mathbf{x}, t)\) is normalized to the atom number \(N = \int |\psi(\mathbf{x}, t)|^2 \, d\mathbf{x}\).
+              </p>
+
+              <h4>1.1 Energy Functional &amp; Variational Equation of Motion</h4>
+              <p>
+                Every conservative term in <code>dipgpe.GPE</code> contributes to the extended Gross–Pitaevskii energy functional
+                \(E[\psi, \psi^*]\), from which real-time dynamics follows as the Hamiltonian equation
+                \(i\partial_t\psi = \delta E / \delta\psi^* \equiv H[\psi]\psi\):
+              </p>
+              <div class="math-block">
+                \[
+                E[\psi] = \int \left[
+                  \frac{1}{2}|\nabla\psi|^2
+                  + V(\mathbf{x}, t)\,|\psi|^2
+                  + \frac{g}{2}|\psi|^4
+                  + \frac{1}{2}|\psi|^2\,\Phi_{\mathrm{dd}}[|\psi|^2]
+                  + \frac{2}{5}\gamma_{\mathrm{QF}}|\psi|^5
+                  - \Omega\,\psi^* L_z \psi
+                \right] d\mathbf{x}
+                \]
+              </div>
+              <p>
+                Taking the Wirtinger derivative \(\delta E/\delta \psi^*\) yields the nonlinear GP operator \(H[\psi]\psi\)
+                with contact term \(g|\psi|^2\) (where \(g = 4\pi a_s\) in 3D oscillator units), dipolar Hartree potential
+                \(\Phi_{\mathrm{dd}}[n] = U_{\mathrm{dd}} * n\), and beyond-mean-field Lee–Huang–Yang (LHY) term
+                \(\gamma_{\mathrm{QF}}|\psi|^3\).
+              </p>
+
+              <h4>1.2 Dipolar Convolution &amp; Exact Image-Elimination Cut-offs</h4>
+              <p>
+                For dipoles polarized along unit vector \(\hat{\mathbf{e}}\) with coupling \(g_{\mathrm{dd}} = 4\pi a_{\mathrm{dd}}\)
+                (\(\varepsilon_{\mathrm{dd}} = a_{\mathrm{dd}}/a_s\)), the bare 3D real-space interaction
+                \(U_{\mathrm{dd}}(\mathbf{r}) = \frac{3 g_{\mathrm{dd}}}{4\pi}\frac{1 - 3(\hat{\mathbf{e}}\cdot\hat{\mathbf{r}})^2}{r^3}\)
+                has Fourier transform
+              </p>
+              <div class="math-block">
+                \[
+                \widetilde{U}_{\mathrm{dd}}(\mathbf{k}) = g_{\mathrm{dd}}\!\left(\frac{3(\mathbf{k}\cdot\hat{\mathbf{e}})^2}{k^2} - 1\right), \qquad \mathbf{k} \neq \mathbf{0}.
+                \]
+              </div>
+              <p>
+                Because discrete FFTs imply periodic boundary conditions, bare \(\widetilde{U}_{\mathrm{dd}}(\mathbf{k})\) couples the cloud
+                to its periodic copies via long-range \(1/r^3\) tails. DipGPE provides exact spatial truncations in <code>Dipolar</code>
+                and <code>Quasi2DDipolar</code> so periodic images drop out cleanly whenever the box exceeds twice the cloud extent:
+              </p>
+              <div class="theory-table-wrap">
+                <table class="theory-table">
+                  <thead>
+                    <tr>
+                      <th>Cut-off / Kernel</th>
+                      <th>Truncated Domain &amp; Formula in \(\mathbf{k}\)-Space</th>
+                      <th>\(\mathbf{k}=\mathbf{0}\) Value</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>cutoff="sphere"</code></td>
+                      <td>\(r \le R\) (Ronen et al. 2006): \(\widetilde{U}_{\mathrm{dd}}(\mathbf{k})\!\left[1 + \frac{3\cos(kR)}{(kR)^2} - \frac{3\sin(kR)}{(kR)^3}\right]\)</td>
+                      <td>\(0\)</td>
+                    </tr>
+                    <tr>
+                      <td><code>cutoff="tube"</code></td>
+                      <td>Periodic in \(z\), \(\rho \le R\) (\(\hat{\mathbf{e}}\perp\hat{\mathbf{z}}\)): subtracts outer annulus \(\rho > R\) via Bessel–Gauss–Legendre quadrature</td>
+                      <td>\(+\tfrac{1}{2}g_{\mathrm{dd}}\)</td>
+                    </tr>
+                    <tr>
+                      <td><code>cutoff="cylinder"</code></td>
+                      <td>\(\rho \le R,\;|z|\le Z\) (\(\hat{\mathbf{e}}\parallel\hat{\mathbf{z}}\)): subtracts analytic slab \(|z|>Z\) and quadrature annulus \(\rho>R\)</td>
+                      <td>\(g_{\mathrm{dd}}\!\left(2 - \frac{3Z}{\sqrt{R^2+Z^2}}\right)\)</td>
+                    </tr>
+                    <tr>
+                      <td><code>Quasi2DDipolar</code></td>
+                      <td>Frozen harmonic \(z\) ground state of width \(l_z\): \(\frac{g_{\mathrm{dd}}}{\sqrt{2\pi}\,l_z}\!\left[2 - 3\sqrt{\pi}\,Q\,\mathrm{erfcx}(Q)\right]\), \(Q = \frac{k_\perp l_z}{\sqrt{2}}\)</td>
+                      <td>\(\frac{2 g_{\mathrm{dd}}}{\sqrt{2\pi}\,l_z}\)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>1.3 Lee–Huang–Yang Quantum Stabilization</h4>
+              <p>
+                In the dipolar regime \(\varepsilon_{\mathrm{dd}} > 1\), mean-field attraction drives a roton instability and collapse.
+                Zero-point Bogoliubov fluctuations add a repulsive \(\propto n^{5/2}\) energy density derived in the local-density approximation
+                by Lima &amp; Pelster (2011, 2012):
+              </p>
+              <div class="math-block">
+                \[
+                \gamma_{\mathrm{QF}} = \frac{32}{3}\,g\sqrt{\frac{a_s^3}{\pi}}\,Q_5(\varepsilon_{\mathrm{dd}}),
+                \qquad
+                Q_5(\varepsilon_{\mathrm{dd}}) = \operatorname{Re}\!\int_0^1 \!\left(1 - \varepsilon_{\mathrm{dd}} + 3\varepsilon_{\mathrm{dd}} u^2\right)^{5/2} du.
+                \]
+              </div>
+              <p>
+                DipGPE evaluates \(Q_5(\varepsilon_{\mathrm{dd}})\) by 2000-node Golub–Welsch Gauss–Legendre quadrature
+                (<code>dipgpe.q5</code>, avoiding the low-order Taylor approximation \(1 + \frac{3}{2}\varepsilon_{\mathrm{dd}}^2\)),
+                giving machine-accurate stabilization of self-bound quantum droplets and dipolar supersolids.
+              </p>
+
+              <h4>1.4 Exact Rotating Frame &amp; Three-Body Recombination</h4>
+              <p>
+                In a frame rotating at angular velocity \(\Omega\) around \(\hat{\mathbf{z}}\), the Coriolis operator
+                \(-\Omega L_z = i\Omega(x\partial_y - y\partial_x)\) is combined with the transverse kinetic energy by completing the square:
+              </p>
+              <div class="math-block">
+                \[
+                -\frac{1}{2}(\partial_x^2 + \partial_y^2) - \Omega L_z
+                = \frac{1}{2}(p_x + \Omega y)^2 + \frac{1}{2}(p_y - \Omega x)^2 - \frac{1}{2}\Omega^2(x^2 + y^2).
+                \]
+              </div>
+              <p>
+                Each completed square is diagonal under a 1D FFT at fixed transverse coordinate and strictly non-negative, keeping both
+                real-time evolution and imaginary-time relaxation unconditionally well-posed, while the centrifugal term
+                \(-\frac{1}{2}\Omega^2 r_\perp^2\) joins the local potential step.
+                Optional dissipative three-body loss \(-i\frac{L_3}{2}|\psi|^4\psi\) (\(d\rho/dt = -L_3\rho^3\)) is integrated via its
+                exact local analytic solution over substep \(h\):
+              </p>
+              <div class="math-block">
+                \[
+                \psi(t + h) = \frac{\psi(t)}{\left(1 + 2\,h\,L_3(t_{\mathrm{mid}})\,|\psi(t)|^4\right)^{1/4}}.
+                \]
+              </div>
+
+              <div class="theory-pager">
+                <span></span>
+                <button class="pager-btn" data-goto="splitstep" type="button">Next: 02 Split-Step Fourier &amp; Stability →</button>
+              </div>
+            </article>
+
+            <!-- Chapter 2: Split-Step Fourier & Stability -->
+            <article class="theory-panel" id="theory-splitstep" role="tabpanel">
+              <div class="theory-kicker">Chapter 02 · Time Integration &amp; Spectral Analysis</div>
+              <h3>Pseudo-Spectral Split-Step Fourier Methods &amp; Stability</h3>
+
+              <p>
+                Because the kinetic operator \(K = -\frac{1}{2}\nabla^2\) is diagonal in Fourier space and the effective potential
+                \(U[\psi, t] = V(\mathbf{x}, t) + g(t)|\psi|^2 + \Phi_{\mathrm{dd}}[|\psi|^2] + \gamma_{\mathrm{QF}}|\psi|^3\)
+                is diagonal in real space (up to the real-FFT dipolar convolution), time-splitting Fourier methods achieve spectral spatial accuracy
+                and \(\mathcal{O}(M\log M)\) cost per step.
+              </p>
+
+              <h4>2.1 Symmetric Operator Splitting: Strang &amp; Yoshida4</h4>
+              <p>
+                Over one step \(\Delta t\), <code>dipgpe.SplitStep</code> composes alternating local-phase and kinetic-propagation substeps
+                with weights \(\{a_j\}, \{b_j\}\) summing to \(1\):
+              </p>
+              <div class="math-block">
+                \[
+                \psi(t + \Delta t) = e^{-i a_m \Delta t\,U_m}\,e^{-i b_{m-1}\Delta t\,K}\,\cdots\,e^{-i b_0\Delta t\,K}\,e^{-i a_0 \Delta t\,U_0}\,\psi(t),
+                \]
+              </div>
+              <p>
+                where adjacent end-of-step and start-of-step local phases merge across consecutive steps (FSAL fusion) so each
+                second-order <code>STRANG</code> step (\(a = (\tfrac{1}{2}, \tfrac{1}{2}),\; b = (1)\)) costs only one forward/inverse FFT pair per step
+                for purely local models. The fourth-order <code>YOSHIDA4</code> triple-jump scheme uses
+              </p>
+              <div class="math-block">
+                \[
+                w_1 = \frac{1}{2 - 2^{1/3}} \approx 1.35120719, \qquad w_0 = 1 - 2w_1 \approx -1.70241438,
+                \]
+              </div>
+              <p>
+                with \(b = (w_1, w_0, w_1)\) and \(a = (\tfrac{w_1}{2}, \tfrac{w_1+w_0}{2}, \tfrac{w_1+w_0}{2}, \tfrac{w_1}{2})\),
+                preserving time-reversibility, exact \(L^2\) unitarity (for conservative models), and symplectic phase-space structure.
+                For time-dependent potentials \(V(\mathbf{x}, t)\) or ramps \(g(t)\), DipGPE uses the extended-phase-space clock
+                splitting (\(t \mapsto t + b_j \Delta t\) during kinetic substeps) so <code>STRANG</code> remains strictly \(\mathcal{O}(\Delta t^2)\)
+                and <code>YOSHIDA4</code> remains strictly \(\mathcal{O}(\Delta t^4)\) even for non-autonomous Hamiltonians.
+              </p>
+
+              <h4>2.2 Split-Step Resonance Instability Bound</h4>
+              <p>
+                Although each individual operator \(e^{-i b \Delta t K}\) and \(e^{-i a \Delta t U}\) is unitary, the Baker–Campbell–Hausdorff
+                composition exhibits a parametric resonance whenever the highest Nyquist kinetic phase wraps past \(2\pi\)
+                (Weideman &amp; Herbst, <em>SIAM J. Numer. Anal.</em> 1986):
+              </p>
+              <div class="math-block">
+                \[
+                \max_j |b_j|\;\Delta t\;\frac{|\mathbf{k}|_{\max}^2}{2} < \pi
+                \quad\Longrightarrow\quad
+                \Delta t < \frac{2\pi}{\max_j |b_j|\;\sum_{\alpha=1}^{d} (\pi / \Delta x_\alpha)^2}.
+                \]
+              </div>
+              <p>
+                On a uniform 2D square grid (\(\Delta x = \Delta y\)) with Strang splitting (\(\max|b| = 1\)), this simplifies to
+                \(\Delta t < \Delta x^2 / \pi\). The helper <code>dipgpe.max_stable_dt(grid, scheme, safety=0.8)</code> computes this exact
+                bound across arbitrary 1D/2D/3D anisotropic grids and schemes (note that <code>YOSHIDA4</code> has \(\max|b| = |w_0| \approx 1.702\)).
+              </p>
+
+              <h4>2.3 Fused CUDA Pointwise Kernels &amp; Precision Control</h4>
+              <p>
+                Memory bandwidth dominates GPU GPE solvers: evaluating \(|\psi|^2\), contact + LHY + potential + phase rotation
+                in separate PyTorch ops reads and writes the full 3D field 6–10 times per substep. DipGPE compiles the entire
+                local substep into a single fused pointwise kernel via PyTorch's CUDA jiterator, retaining float64 wavenumbers
+                <code>k64</code> when building kinetic phase tables. In <code>complex64</code>, cuFFT's radix-2 rounding introduces a tiny
+                monotonic norm drift (\(\sim 10^{-7}\)/step); passing <code>keep_norm=True</code> restores exact \(L^2\) norm every step
+                with negligible overhead.
+              </p>
+
+              <div class="theory-callout">
+                <strong>When to choose <code>complex64</code> vs. <code>complex128</code>:</strong>
+                Use <code>complex64</code> for large 3D real-time sweeps (halving VRAM so a \(512^3\) box fits inside 16 GB GPU memory with ~2× throughput),
+                and <code>complex128</code> for Bogoliubov spectra, saddle-point refinement, and high-precision phase-boundary measurements.
+              </div>
+
+              <div class="theory-pager">
+                <button class="pager-btn" data-goto="egpe" type="button">← Prev: 01 eGPE &amp; Interactions</button>
+                <button class="pager-btn" data-goto="optimization" type="button">Next: 03 Riemannian CG, MEP &amp; Saddles →</button>
+              </div>
+            </article>
+
+            <!-- Chapter 3: Riemannian CG, MEP & Saddles -->
+            <article class="theory-panel" id="theory-optimization" role="tabpanel">
+              <div class="theory-kicker">Chapter 03 · Manifold Optimization &amp; Transition States</div>
+              <h3>Riemannian Preconditioned CG, Minimum Energy Paths &amp; Saddles</h3>
+
+              <p>
+                Traditional imaginary-time propagation (backward Euler or split-step gradient flow) converges linearly with rate dictated by
+                the spectral gap \(\omega_1 / k_{\max}^2\), often requiring tens of thousands of FFTs for stiff dipolar supersolids.
+                DipGPE instead minimizes \(E[\psi]\) directly on the complex Hilbert norm sphere
+                \(\mathcal{S}_N = \{ \psi : \langle\psi, \psi\rangle = N \}\) using preconditioned Riemannian nonlinear conjugate gradients
+                (Antoine, Levitt &amp; Tang, <em>J. Comput. Phys.</em> 2017).
+              </p>
+
+              <h4>3.1 Riemannian Geometry on the Norm Sphere \(\mathcal{S}_N\)</h4>
+              <p>
+                Equipped with the real inner product \(\langle u, v \rangle_{\mathbb{R}} = \operatorname{Re}\!\int u^* v\,d\mathbf{x}\),
+                the tangent space at \(\psi \in \mathcal{S}_N\) is \(T_\psi \mathcal{S}_N = \{ \eta : \langle \psi, \eta\rangle_{\mathbb{R}} = 0 \}\).
+                Projecting the Euclidean gradient \(H[\psi]\psi\) onto \(T_\psi\mathcal{S}_N\) produces the exact residual and instantaneous
+                chemical potential:
+              </p>
+              <div class="math-block">
+                \[
+                \mu(\psi) = \frac{\langle \psi, H[\psi]\psi \rangle_{\mathbb{R}}}{N},
+                \qquad
+                r(\psi) = H[\psi]\psi - \mu(\psi)\psi \in T_\psi \mathcal{S}_N.
+                \]
+              </div>
+              <p>
+                To neutralize the stiff \(\frac{1}{2}k^2\) kinetic spectrum (and strong local nonlinearities in Thomas–Fermi or droplet regimes),
+                DipGPE applies a symmetric positive-definite preconditioner \(P\) projected back onto \(T_\psi \mathcal{S}_N\):
+              </p>
+              <div class="math-block">
+                \[
+                g = P\big(H[\psi]\psi - \lambda_P \psi\big),
+                \qquad
+                \lambda_P = \frac{\langle \psi, P H[\psi]\psi \rangle_{\mathbb{R}}}{\langle \psi, P\psi \rangle_{\mathbb{R}}},
+                \]
+              </div>
+              <p>
+                with two built-in choices: <code>"kinetic"</code> \(P_K = (\alpha_K - \frac{1}{2}\nabla^2)^{-1}\) (diagonal in \(k\)-space)
+                and <code>"combined"</code> \(P = P_V^{1/2} P_K P_V^{1/2}\) where \(P_V = (\alpha_V + U[\psi])^{-1}\) (symmetric in both
+                real and Fourier space, eliminating ill-conditioning from steep traps and dense droplets).
+                Search directions \(d_k\) are updated via Polak–Ribière \(\beta_k^{\mathrm{PR}}\) with tangent transport, and stepped along
+                the exact great-circle geodesic of \(\mathcal{S}_N\):
+              </p>
+              <div class="math-block">
+                \[
+                \psi(\theta) = \cos\theta\,\psi + \sin\theta\,q,
+                \qquad
+                q = \sqrt{N}\,\frac{d_\perp}{\|d_\perp\|},
+                \qquad
+                \langle \psi, q\rangle_{\mathbb{R}} = 0.
+                \]
+              </div>
+              <p>
+                Along the geodesic, linear operators \(K\psi(\theta) = \cos\theta\,K\psi + \sin\theta\,Kq\) and \(V\psi(\theta)\)
+                require <em>zero</em> extra FFTs during the secant/cubic line search (<code>reuse=True</code>), delivering 16×–91× speedups
+                over imaginary time while converging stably to metastable states (e.g., supersolid vs. unmodulated branches) without tunneling out.
+              </p>
+
+              <h4>3.2 Minimum Energy Paths: Upwind String Method &amp; Climbing Image</h4>
+              <p>
+                To compute nucleation barriers \(\Delta E = E[\psi_\ddagger] - E[\psi_A]\) between two local minima \(\psi_A, \psi_B \in \mathcal{S}_N\)
+                (such as superfluid \(\leftrightarrow\) supersolid or vortex nucleation), <code>dipgpe.mep.string_method</code> evolves a discrete curve
+                \(\{\psi_0, \dots, \psi_M\}\) on \(\mathcal{S}_N\) under preconditioned steepest descent perpendicular to the path tangent
+                \(\hat{\tau}_i\) (computed with Henkelman–Jónsson energy-weighted upwind differences to prevent kinks):
+              </p>
+              <div class="math-block">
+                \[
+                F_i^\perp = -\big(r_i - \langle r_i, \hat{\tau}_i \rangle_{\mathbb{R}}\,\hat{\tau}_i\big),
+                \qquad
+                \text{climbing image: }
+                F_{i^*}^{\mathrm{CI}} = -P r_{i^*} + 2\,\frac{\langle r_{i^*}, \hat{\tau}_{i^*} \rangle_{\mathbb{R}}}{\langle \hat{\tau}_{i^*}, P^{-1}\hat{\tau}_{i^*} \rangle_{\mathbb{R}}}\,\hat{\tau}_{i^*}.
+                \]
+              </div>
+              <p>
+                Notice that the climbing-image reflection is formulated in the \(P^{-1}\)-metric so the highest-energy image ascends
+                strictly along the tangent while relaxing in all orthogonal directions, followed by cubic-spline geodesic reparametrization
+                to equal arc-length spacing.
+              </p>
+
+              <h4>3.3 Indefinite Newton–MINRES Saddle Refinement &amp; Morse Index</h4>
+              <p>
+                Any stationary point \(\psi_\ddagger\) satisfies \(r(\psi_\ddagger) = (H[\psi_\ddagger] - \mu)\psi_\ddagger = 0\).
+                Near a saddle, the constrained energy Hessian \(M = L + 2X\) is indefinite (having \(m \ge 1\) negative eigenvalues,
+                its <em>Morse index</em>), so gradient methods stall or fall off. <code>dipgpe.mep.refine_saddle</code> solves the
+                inexact Newton system
+              </p>
+              <div class="math-block">
+                \[
+                \Pi_\psi\, M[\psi]\,\Pi_\psi\,\delta\psi = -r(\psi)
+                \quad (\text{fixed } N),
+                \qquad\text{or}\qquad
+                M_\mu[\psi]\,\delta\psi = -(H[\psi] - \mu)\psi
+                \quad (\text{fixed } \mu),
+                \]
+              </div>
+              <p>
+                using matrix-free <strong>MINRES</strong> (which handles symmetric indefinite operators without squaring the condition number)
+                with Eisenstat–Walker forcing tolerances. Calling <code>dipgpe.bdg.constrained_hessian</code> on the converged solution certifies
+                whether the Morse index is exactly \(1\) (a true first-order transition state); at fixed \(\mu\) versus fixed \(N\),
+                the number of negative directions differs by \(1\) precisely when \(\partial N/\partial\mu < 0\) (the Vakhitov–Kolokolov
+                thermodynamic instability criterion).
+              </p>
+
+              <div class="theory-pager">
+                <button class="pager-btn" data-goto="splitstep" type="button">← Prev: 02 Split-Step Fourier</button>
+                <button class="pager-btn" data-goto="bdg" type="button">Next: 04 Bogoliubov–de Gennes →</button>
+              </div>
+            </article>
+
+            <!-- Chapter 4: Bogoliubov-de Gennes & Superfluidity -->
+            <article class="theory-panel" id="theory-bdg" role="tabpanel">
+              <div class="theory-kicker">Chapter 04 · Collective Excitations &amp; Linear Response</div>
+              <h3>Matrix-Free Bogoliubov–de Gennes &amp; Superfluidity</h3>
+
+              <p>
+                Small collective fluctuations around a stationary state \(\psi_0(\mathbf{x})\) with chemical potential \(\mu\) determine
+                dynamical stability, crystal/phonon band structures, roton softening, and finite-temperature quasiparticle populations.
+                In periodic geometries (such as an infinite dipolar supersolid tube), excitations carry a Bloch quasi-momentum \(q\)
+                along a chosen periodic axis.
+              </p>
+
+              <h4>4.1 Linearization &amp; Reduction to a Hermitian Generalized Eigenproblem</h4>
+              <p>
+                Substituting \(\psi(\mathbf{x}, t) = e^{-i\mu t}\!\left[\psi_0(\mathbf{x}) + u(\mathbf{x}) e^{i(q x_\alpha - \omega t)} - v^*(\mathbf{x}) e^{-i(q x_\alpha - \omega t)}\right]\)
+                into the eGPE and keeping first-order terms yields the standard non-Hermitian \(2\times 2\) Bogoliubov–de Gennes (BdG) system.
+                Introducing the sum and difference amplitudes \(f_+ = u + v\) and \(f_- = u - v\) converts it into two coupled equations
+                involving strictly <em>Hermitian</em> operators \(L_q\) and \(M_q\):
+              </p>
+              <div class="math-block">
+                \[
+                L_q f_+ = \omega\, f_-,
+                \qquad
+                M_q f_- = \omega\, f_+,
+                \]
+              </div>
+              <p>
+                where \(L_q = -\frac{1}{2}(\nabla + i q\hat{\mathbf{e}}_\alpha)^2 + U[\psi_0] - \mu\) is the Bloch-shifted GP operator
+                (which annihilates a real stationary condensate at \(q=0\): \(L_0\psi_0 = 0\)), and \(M_q = L_q + 2 X_q\) adds the
+                linearized interaction response to the density perturbation \(\delta n = \psi_0 f_-\):
+              </p>
+              <div class="math-block">
+                \[
+                X_q f = \psi_0 \sum_j \frac{\delta U_j}{\delta n}\!\big[\psi_0 f\big]_q
+                = \psi_0\Big(g\,\psi_0 f + \Phi_{\mathrm{dd}}^{(q)}[\psi_0 f] + \tfrac{3}{2}\gamma_{\mathrm{QF}}|\psi_0|\,\psi_0 f + \cdots\Big).
+                \]
+              </div>
+              <p>
+                For dipolar terms, the Bloch density perturbation carries wavevector shift \(+q\), so
+                <code>Dipolar.response(..., q=q)</code> evaluates the convolution directly with the shifted kernel
+                \(\widetilde{U}_{\mathrm{dd}}(\mathbf{k} + q\hat{\mathbf{e}}_\alpha)\) — never forming dense matrices.
+                When \(\psi_0\) is a local energy minimum, \(M_q\) is Hermitian positive definite (on the subspace orthogonal to zero modes).
+                Defining \(g = M_q f_- = \omega f_+\) eliminates \(f_+\) and reduces \(L_q M_q f_- = \omega^2 f_-\) to a strictly Hermitian
+                generalized eigenproblem for \(\omega^2\):
+              </p>
+              <div class="math-block">
+                \[
+                L_q\, g = \omega^2\, M_q^{-1}\, g,
+                \qquad
+                f_- = M_q^{-1} g,
+                \qquad
+                f_+ = \frac{1}{\omega}\, g.
+                \]
+              </div>
+              <p>
+                Both \(L_q\) and \(M_q^{-1}\) are Hermitian and positive semi-definite! <code>dipgpe.bdg.bogoliubov</code> solves
+                \(L_q g = \omega^2 M_q^{-1} g\) matrix-free in double precision using block <strong>LOBPCG</strong>, evaluating the action
+                of \(M_q^{-1}\) via inner preconditioned conjugate gradients and deflating zero-mode symmetries (global phase \(\psi_0\) at \(q=0\)
+                and optional translational/rotational Goldstone modes). Excitations are normalized to the symplectic Bogoliubov norm
+                \(\int (|u|^2 - |v|^2)\,d\mathbf{x} = \operatorname{Re}\!\int f_+^* f_-\,d\mathbf{x} = 1\).
+              </p>
+
+              <h4>4.2 Superfluid Fraction: Phase Twist &amp; Nonclassical Rotational Inertia</h4>
+              <p>
+                A supersolid simultaneously breaks translational symmetry (crystal density modulation) and \(U(1)\) gauge symmetry
+                (long-range phase coherence), so its superfluid fraction \(f_s\) lies strictly between \(0\) (isolated droplets) and \(1\)
+                (uniform superfluid). DipGPE provides two exact linear-response diagnostics:
+              </p>
+              <div class="math-block">
+                \[
+                \text{Periodic / Tube (Leggett twist):}\quad
+                E(q) - E(0) = \frac{1}{2}\,f_s\,N\,q^2 + \mathcal{O}(q^4),
+                \]
+                \[
+                \text{Trapped / Rotating (NCRI):}\quad
+                f_{\mathrm{NCRI}} = 1 - \lim_{\Omega\to 0}\frac{\langle L_z \rangle}{\Omega\,N\,\langle x^2 + y^2 \rangle}.
+                \]
+              </div>
+              <p>
+                Imposing <code>dipgpe.Twist(q)</code> replaces \(\nabla \to \nabla + i q\hat{\mathbf{e}}_\alpha\) in the kinetic energy
+                (equivalent to twisted boundary conditions \(\psi(x + L) = e^{iqL}\psi(x)\)). Minimizing \(E(q)\) with <code>ground_state</code>
+                for a small twist \(q \ll 2\pi/L\) yields the exact Leggett superfluid fraction \(f_s\) (always bounded above by Leggett's
+                analytic upper bound \(f_s^+ = \big[\frac{1}{L}\int \frac{dx}{\bar{n}(x)}\big]^{-1}\)), while two-mode crystal + phase Goldstone
+                speeds \(c_1, c_2\) extracted from <code>bdg.bogoliubov</code> obey Andreev–Lifshitz double-sound hydrodynamics.
+              </p>
+
+              <div class="theory-pager">
+                <button class="pager-btn" data-goto="optimization" type="button">← Prev: 03 Riemannian CG &amp; MEP</button>
+                <button class="pager-btn" data-goto="spgpe" type="button">Next: 05 Keldysh QFT &amp; Full SPGPE →</button>
+              </div>
+            </article>
+
+            <!-- Chapter 5: Keldysh QFT, Detailed Balance & Full SPGPE -->
+            <article class="theory-panel" id="theory-spgpe" role="tabpanel">
+              <div class="theory-kicker">Chapter 05 · Nonequilibrium Quantum Field Theory</div>
+              <h3>Schwinger–Keldysh QFT, KMS Detailed Balance &amp; Full Microscopic SPGPE</h3>
+
+              <p>
+                To model thermal nucleation, evaporative cooling, and finite-temperature dynamics, the system is split at an energy cutoff
+                \(\varepsilon_{\mathrm{cut}}\) into a low-energy coherent region \(\mathcal{C}\) (projector \(\mathcal{P}\), classical field \(\psi\))
+                and a high-energy thermal incoherent bath \(\mathcal{I}\) at temperature \(T\) and chemical potential \(\mu\).
+                Deriving the effective stochastic dynamics from microscopic quantum field theory clarifies <em>exactly</em> when nonlinear
+                detailed balance holds — and why certain approximations violate it.
+              </p>
+
+              <h4>5.1 Schwinger–Keldysh CTP Action &amp; the KMS No-Go Theorem</h4>
+              <p>
+                Integrating out the thermal reservoir \(\mathcal{I}\) on the closed time-path (CTP) Schwinger–Keldysh contour in the
+                Keldysh basis \(\psi_c = (\psi_+ + \psi_-)/\sqrt{2}\) (classical) and \(\psi_q = (\psi_+ - \psi_-)/\sqrt{2}\) (quantum response)
+                yields the exact effective action:
+              </p>
+              <div class="math-block">
+                \[
+                \begin{aligned}
+                S_{\mathrm{K}}[\psi_c, \psi_q]
+                &= \int dt\,d\mathbf{x}\;\Big[
+                  \psi_q^*\big(i\partial_t - H_0 - g|\psi_c|^2\big)\psi_c + \mathrm{c.c.}
+                  - \frac{g}{2}\big(\psi_q^*|\psi_q|^2\psi_c + \mathrm{c.c.}\big)
+                \Big] \\
+                &\quad - \int \!\begin{pmatrix}\psi_c^* & \psi_q^*\end{pmatrix}
+                  \begin{pmatrix} 0 & \Sigma^A \\ \Sigma^R & \Sigma^K \end{pmatrix}
+                  \begin{pmatrix}\psi_c \\ \psi_q\end{pmatrix}.
+                \end{aligned}
+                \]
+              </div>
+              <p>
+                A bath in thermal equilibrium satisfies the exact quantum Fluctuation–Dissipation Theorem (FDT):
+              </p>
+              <div class="math-block">
+                \[
+                \Sigma^K(\omega) = \coth\!\left(\frac{\beta\omega}{2}\right)\big[\Sigma^R(\omega) - \Sigma^A(\omega)\big],
+                \qquad \beta = \frac{1}{T}.
+                \]
+              </div>
+              <p>
+                In full quantum field theory, the <strong>Kubo–Martin–Schwinger (KMS) thermal time-reversal symmetry</strong>
+                \(\mathcal{T}_\beta\) maps \(\psi_c(\omega), \psi_q(\omega)\) with factors of \(\coth(\beta\omega/2)\) and requires
+                <em>exact cancellation</em> between the quantum bath noise \(\Sigma^K\) and the cubic quantum vertex
+                \(\mathcal{L}_{\mathrm{q}} = -\frac{g}{2}(\psi_q^*|\psi_q|^2\psi_c + \mathrm{c.c.})\).
+              </p>
+
+              <div class="theory-callout theory-callout-warn">
+                <strong>No-Go Theorem for Single-Field Nonlinear Quantum Langevin Equations:</strong>
+                Converting \(S_{\mathrm{K}}\) into a c-number stochastic PDE (Hubbard–Stratonovich on \(\psi_q^*\Sigma^K\psi_q\))
+                necessarily drops the cubic quantum vertex \(\mathcal{L}_{\mathrm{q}} \propto \psi_q^3\).
+                Without \(\mathcal{L}_{\mathrm{q}}\), the exact \(\mathbb{Z}_2\) KMS symmetry survives for an arbitrary interacting Hamiltonian
+                \(H[\psi]\) <strong>if and only if</strong> \(\coth(\beta\omega/2) \to 2T/\omega\) (the classical white-noise FDT limit).
+                If quantum-coloured Bose noise is injected into a classical nonlinear equation without \(\psi_q^3\), quadratic Bogoliubov
+                modes reach exact Bose occupations \(n_B(\omega)\) in the weak-damping limit, but nonlinear four-wave mixing can drive a slow
+                thermalization drift toward classical equipartition unless balanced by damping (see <code>spectrum="bose"</code> below).
+              </div>
+
+              <h4>5.2 Full Microscopic SPGPE: Growth (\(\gamma\)) + Scattering (\(\varepsilon\))</h4>
+              <p>
+                Keeping the classical FDT on the projected subspace \(\mathcal{C}\) preserves <strong>exact nonlinear detailed balance</strong>
+                for arbitrary contact, dipolar, and LHY interactions. Microscopic Keldysh / Gardiner–Davis / Rooney–Bradley–Blakie
+                (<em>PRA</em> 86, 053634, 2012) theory produces <em>two</em> distinct reservoir processes — both implemented in <code>dipgpe.Bath</code>:
+              </p>
+              <div class="math-block">
+                \[
+                i\,d\psi = \mathcal{P}\Big\{
+                  \big[(1 - i\gamma)(L - \mu)\psi + V_\varepsilon[\psi]\,\psi\big]\,dt
+                  + dW_\gamma + \psi \circ dU_\varepsilon
+                \Big\}.
+                \]
+              </div>
+              <ol class="theory-list">
+                <li>
+                  <strong>Number-damping (growth) process \(\gamma\):</strong>
+                  Transfers particles between \(\mathcal{I}\) and \(\mathcal{C}\) via additive complex white noise
+                  \(\langle dW_\gamma^*(\mathbf{x}, t)\,dW_\gamma(\mathbf{x}', t')\rangle = 2\gamma T\,\delta_{\mathcal{C}}(\mathbf{x}-\mathbf{x}')\,\delta(t-t')\,dt\),
+                  relaxing both energy and atom number toward \(\mu\). An optional \(\mathbf{k}\)-dependent mobility
+                  <code>profile=p(k²/2)</code> rescales rates without altering the Gibbs stationary measure.
+                </li>
+                <li>
+                  <strong>Number-conserving energy-damping (scattering) process \(\varepsilon\):</strong>
+                  Elastic \(\mathcal{C}\text{--}\mathcal{I}\) collisions transfer energy and momentum without exchanging particles,
+                  generated by the real dissipative potential \(V_\varepsilon\) and multiplicative real Stratonovich noise \(dU_\varepsilon\):
+                  <div class="math-block">
+                    \[
+                    V_\varepsilon(\mathbf{x}) = -\!\int \mathcal{M}(\mathbf{x} - \mathbf{x}')\,\nabla'\!\cdot\mathbf{j}_{\mathcal{C}}(\mathbf{x}')\,d\mathbf{x}',
+                    \qquad
+                    \nabla\cdot\mathbf{j}_{\mathcal{C}} = -2\operatorname{Im}\!\big(\psi^*\mathcal{P}[L\psi]\big),
+                    \]
+                    \[
+                    \langle dU_\varepsilon(\mathbf{x}, t)\,dU_\varepsilon(\mathbf{x}', t')\rangle = 2T\,\mathcal{M}(\mathbf{x}-\mathbf{x}')\,\delta(t-t')\,dt.
+                    \]
+                  </div>
+                  In 3D, the microscopic kernel is the Coulomb-like Fourier kernel \(\widetilde{\mathcal{M}}(\mathbf{k}) = M_0 / |\mathbf{k}|\)
+                  (<code>scattering_kernel="coulomb"</code>, \(\widetilde{\mathcal{M}}(\mathbf{0})=0\)), with exact Rooney–Bradley–Blakie amplitude
+                  (<code>dipgpe.scattering_amplitude</code>):
+                  <div class="math-block">
+                    \[
+                    M_0 = \frac{16\pi a_s^2\,T}{\exp\!\big((\varepsilon_{\mathrm{cut}} - \mu)/T\big) - 1}.
+                    \]
+                  </div>
+                </li>
+              </ol>
+
+              <h4>5.3 Proof of Exact Nonlinear Detailed Balance &amp; Unitary Integration</h4>
+              <p>
+                Decomposing the real noise field in an eigenbasis \(\{e_\lambda\}\) of \(\mathcal{M}\), the multiplicative vector field
+                \(g_\lambda[\psi] = -i\mathcal{P}[e_\lambda \psi]\) is strictly skew-Hermitian on \(\mathcal{C}\), so:
+              </p>
+              <ul class="theory-bullets">
+                <li><strong>Norm conservation:</strong> \(\frac{d}{dt}\|\psi\|^2 = 2\operatorname{Re}\langle\psi, -i(V_\varepsilon dt + dU_\varepsilon)\psi\rangle = 0\) identically on every trajectory (even for \(\gamma = 0\)).</li>
+                <li><strong>Divergence-free Stratonovich drift:</strong> \(\operatorname{div}_{\mathcal{C}} g_\lambda[\psi] = 0\), so the Fokker–Planck probability current vanishes identically for the exact interacting Gibbs distribution \(P_{\mathrm{eq}}[\psi] \propto \exp(-(H[\psi] - \mu N[\psi])/T)\).</li>
+                <li><strong>Exact canonical sphere-equipartition (\(\gamma = 0, \varepsilon > 0\)):</strong> At fixed \(N = \|\psi\|^2\) on \(M\) projected modes, every mode \(a_{\mathbf{k}}\) obeys
+                  \[
+                  \left\langle \operatorname{Re}\!\left(a_{\mathbf{k}}^*\frac{\partial H}{\partial a_{\mathbf{k}}^*}\right) - \mu_{\mathrm{inst}}\,|a_{\mathbf{k}}|^2 \right\rangle
+                  = T\!\left(1 - \frac{M}{N}\langle |a_{\mathbf{k}}|^2 \rangle\right),
+                  \qquad
+                  \mu_{\mathrm{inst}} = \frac{1}{N}\sum_{\mathbf{q}}\operatorname{Re}\!\left(a_{\mathbf{q}}^*\frac{\partial H}{\partial a_{\mathbf{q}}^*}\right).
+                  \]
+                </li>
+                <li><strong>Unitary Stratonovich midpoint integrator:</strong> <code>SplitStep</code> embeds the scattering step symmetrically as \(K(b/2)\,S(b)\,K(b/2)\), solving the implicit midpoint equation \(\psi^{n+1} = \psi^n - i\mathcal{P}[(\Delta\Phi)\psi_{\mathrm{mid}}]\) by fixed-point iteration so discrete Stratonovich calculus and exact \(L^2\) norm are preserved simultaneously.</li>
+              </ul>
+
+              <h4>5.4 Choosing a Finite-Temperature Method in DipGPE</h4>
+              <div class="theory-table-wrap">
+                <table class="theory-table">
+                  <thead>
+                    <tr>
+                      <th>Method in DipGPE</th>
+                      <th>Nonlinear Detailed Balance</th>
+                      <th>Quantum Bose Statistics (UV)</th>
+                      <th>Best Used For</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Full SPGPE</strong><br><code>Bath(gamma, ..., scattering=M0)</code></td>
+                      <td><span class="pass-pill">Exact Gibbs</span></td>
+                      <td>Classical RJ (needs \(\varepsilon_{\mathrm{cut}}\))</td>
+                      <td>Thermal nucleation, phase transitions, vortex decay, canonical (\(\gamma=0\)) &amp; grand-canonical dynamics</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Bose Coloured Thermostat</strong><br><code>Bath(..., spectrum="bose")</code></td>
+                      <td>Exact on linear BdG modes</td>
+                      <td><span class="pass-pill">Exact \(n_B(\omega)\)</span> (16-OU fit)</td>
+                      <td>High-\(k\) droplet/supersolid grids where classical RJ overfills hard modes (\(\varepsilon_k \gg T\))</td>
+                    </tr>
+                    <tr>
+                      <td><strong>HFB–Popov &amp; Thermal LHY</strong><br><code>dipgpe.hfb</code> (Ch. 06)</td>
+                      <td>Equilibrium quantum free energy</td>
+                      <td><span class="pass-pill">Exact \(n_B(\omega)\)</span> + UV tail</td>
+                      <td>Equilibrium condensate fractions, thermal cloud halos, finite-\(T\) phase diagrams &amp; sound speeds</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="theory-pager">
+                <button class="pager-btn" data-goto="bdg" type="button">← Prev: 04 Bogoliubov–de Gennes</button>
+                <button class="pager-btn" data-goto="hfb" type="button">Next: 06 HFB–Popov, Thermal LHY &amp; Vortices →</button>
+              </div>
+            </article>
+
+            <!-- Chapter 6: Finite-T HFB-Popov, Thermal LHY & Vortices -->
+            <article class="theory-panel" id="theory-hfb" role="tabpanel">
+              <div class="theory-kicker">Chapter 06 · Finite-Temperature Equilibrium &amp; Quantum Turbulence</div>
+              <h3>Finite-<em>T</em> HFB–Popov, Dipolar Thermal Fluctuations &amp; Vortices</h3>
+
+              <p>
+                To capture exact quantum Bose–Einstein statistics across all momentum scales without any classical Rayleigh–Jeans UV catastrophe,
+                <code>dipgpe.hfb</code> implements two complementary finite-temperature frameworks, alongside <code>dipgpe.vortices</code>
+                and <code>dipgpe.spectra</code> for topological defects and superfluid turbulence.
+              </p>
+
+              <h4>6.1 Gapless HFB–Popov Theory &amp; Semiclassical UV Closure</h4>
+              <p>
+                Decomposing the quantum field operator \(\hat{\Psi}(\mathbf{x}) = \psi_0(\mathbf{x}) + \hat{\delta}(\mathbf{x})\) into
+                a condensate \(\psi_0\) and thermal fluctuation operator \(\hat{\delta}\), dropping the anomalous average
+                \(\tilde{m} = \langle\hat{\delta}\hat{\delta}\rangle\) (Popov approximation; Griffin 1996, Hutchinson–Zaremba–Griffin 1997)
+                preserves the Hugenholtz–Pines theorem so the Goldstone mode remains strictly gapless. The condensate density \(n_0 = |\psi_0|^2\)
+                and non-condensate density \(\tilde{n}(\mathbf{x}) = \langle\hat{\delta}^\dagger\hat{\delta}\rangle\) satisfy the coupled self-consistent system:
+              </p>
+              <div class="math-block">
+                \[
+                \Big[-\frac{1}{2}\nabla^2 + V_{\mathrm{ext}} + g(n_0 + 2\tilde{n}) + \Phi_{\mathrm{dd}}[n_0 + \tilde{n}] + \gamma_{\mathrm{QF}} n_0^{3/2}\Big]\psi_0 = \mu\,\psi_0,
+                \]
+                \[
+                \tilde{n}(\mathbf{x}) = \sum_{\omega_j \le E_{\mathrm{cut}}} \Big[\big(|u_j|^2 + |v_j|^2\big)\,n_B(\omega_j) + |v_j|^2\Big] + \tilde{n}_{\mathrm{sc}}(\mathbf{x}),
+                \qquad
+                n_B(\omega) = \frac{1}{e^{\omega/T} - 1}.
+                \]
+              </div>
+              <p>
+                Notice the exchange factor of \(2\) in the contact Hartree–Fock potential \(2g\tilde{n}\) (direct + Fock) versus the direct
+                dipolar Hartree mean field \(\Phi_{\mathrm{dd}}[\tilde{n}]\). High-lying quasiparticles above the explicit BdG cutoff \(E_{\mathrm{cut}}\)
+                are closed without truncation error by the exact local semiclassical Hartree–Fock integral (<code>dipgpe.hfb.semiclassical_density</code>)
+                with effective potential \(V_{\mathrm{HF}} = V_{\mathrm{ext}} + 2g(n_0 + \tilde{n}) + \Phi_{\mathrm{dd}}[n_0 + \tilde{n}]\):
+              </p>
+              <div class="math-block">
+                \[
+                \tilde{n}_{\mathrm{sc}}(\mathbf{x})
+                = \int_{\frac{p^2}{2} + V_{\mathrm{HF}}(\mathbf{x}) - \mu \ge E_{\mathrm{cut}}}
+                  \frac{d^d p}{(2\pi)^d}\;\frac{1}{\exp\!\big((\frac{p^2}{2} + V_{\mathrm{HF}} - \mu)/T\big) - 1}.
+                \]
+              </div>
+              <p>
+                In 2D this evaluates in closed form: \(\tilde{n}_{\mathrm{sc}}^{(2\mathrm{D})} = -\frac{T}{2\pi}\ln\!\big(1 - e^{-(\Delta + E_{\mathrm{cut}})/T}\big)\);
+                in 1D and 3D the smooth change of variable \(u = \sqrt{(p^2/2 - p_{\min}^2/2)/T}\) removes the square-root branch singularity so
+                composite Gauss–Legendre quadrature achieves \(< 10^{-10}\) accuracy against exact polylogarithms.
+              </p>
+
+              <h4>6.2 3D Dipolar Thermal Fluctuation Functional (Thermal LHY)</h4>
+              <p>
+                For large 3D dipolar supersolids where diagonalizing thousands of BdG modes is impractical,
+                <code>dipgpe.hfb.ThermalFluctuation</code> implements the local-density Helmholtz free-energy density of thermally populated
+                3D dipolar Bogoliubov modes (Sánchez-Baena et al., <em>Nat. Commun.</em> 14, 1868, 2023):
+              </p>
+              <div class="math-block">
+                \[
+                f_{\mathrm{th}}(n, T) = T \int \frac{d^3 k}{(2\pi)^3}\,\ln\!\Big(1 - e^{-\omega_{\mathbf{k}}(n)/T}\Big),
+                \qquad
+                \omega_{\mathbf{k}}(n) = \sqrt{\frac{k^2}{2}\!\left(\frac{k^2}{2} + 2\,c(\cos\theta)\,n\right)},
+                \]
+              </div>
+              <p>
+                with angular effective coupling \(c(u) = 4\pi a_s\big(1 + \varepsilon_{\mathrm{dd}}(3u^2 - 1)\big) > 0\).
+                Integrating over \(|\mathbf{k}|\) reduces \(f_{\mathrm{th}}\) and its chemical-potential shift \(\Delta\mu_{\mathrm{th}} = \partial f_{\mathrm{th}}/\partial n\)
+                to a single universal 1D function of \(\alpha = n c(u)/T\), evaluated to \(10^{-9}\) accuracy via cubic Hermite splines in
+                \(u = \ln(1 + \sqrt{\alpha})\) and recovering all three exact thermodynamic limits:
+              </p>
+              <ul class="theory-bullets">
+                <li><strong>High-\(T\) / low-density ideal Bose gas (\(\alpha \to 0\)):</strong> \(f_{\mathrm{th}}(0, T) = -\zeta(5/2)\,(T / 2\pi)^{3/2} T\) and \(\Delta\mu_{\mathrm{th}}(n) = g\,\zeta(3/2)(T/2\pi)^{3/2} - \frac{g^{3/2} T}{\pi}\sqrt{n} + \mathcal{O}(n)\) (ideal-gas shift plus the exact Lee–Yang \(\sqrt{n}\) cusp).</li>
+                <li><strong>Low-\(T\) / high-density Landau phonon limit (\(\alpha \gg 1\)):</strong> \(f_{\mathrm{th}}(n, T) \sim -\frac{\pi^2 T^4}{90\,c_s^3}\) (with sound speed \(c_s = \sqrt{gn}\)), yielding \(\Delta\mu_{\mathrm{th}} \sim +\frac{\pi^2 T^4}{60\,g^{3/2} n^{5/2}}\).</li>
+                <li><strong>Full DipGPE integration:</strong> Because \(\partial\Delta\mu_{\mathrm{th}}/\partial n\) is computed analytically from the Hermite spline, <code>ThermalFluctuation</code> plugs straight into <code>ground_state</code>, <code>SplitStep</code>, <code>bdg.bogoliubov</code>, and <code>mep</code>.</li>
+              </ul>
+
+              <h4>6.3 Quantized Vortices &amp; Helmholtz Kinetic-Energy Decomposition</h4>
+              <p>
+                Because \(\psi = \sqrt{\rho}\,e^{i\theta}\) is single-valued, the phase circulation around any closed loop is quantized in
+                integers \(s \in \mathbb{Z}\):
+              </p>
+              <div class="math-block">
+                \[
+                \oint \nabla\theta \cdot d\mathbf{l} = 2\pi s,
+                \qquad
+                s_{\mathrm{plaquette}} = \frac{1}{2\pi}\sum_{e \in \square} \operatorname{wrap}\!\big(\theta_{e+} - \theta_{e-}\big).
+                \]
+              </div>
+              <p>
+                <code>dipgpe.vortices</code> evaluates plaquette windings in 2D (with optional bilinear or exact spectral-Newton sub-cell core
+                refinement) and on all three plaquette orientations in 3D (grouping pierced faces into vortex filaments and rings via
+                <code>line_components</code>). For quantum turbulence analysis, <code>dipgpe.spectra.energy_spectra</code> performs the
+                Nore–Abid–Brachet (1997) decomposition of the total kinetic energy into quantum pressure, incompressible (vortex) flow,
+                and compressible (acoustic/phonon) flow:
+              </p>
+              <div class="math-block">
+                \[
+                \begin{aligned}
+                \frac{1}{2}\int |\nabla\psi|^2\,d\mathbf{x}
+                &= \underbrace{\frac{1}{2}\int |\nabla\sqrt{\rho}|^2\,d\mathbf{x}}_{E_{\mathrm{qp}}}
+                 + \underbrace{\frac{1}{2}\int |\mathbf{w}_{\mathrm{inc}}|^2\,d\mathbf{x}}_{E_{\mathrm{inc}}}
+                 + \underbrace{\frac{1}{2}\int |\mathbf{w}_{\mathrm{comp}}|^2\,d\mathbf{x}}_{E_{\mathrm{comp}}}, \\
+                \mathbf{w} &= \sqrt{\rho}\,\mathbf{v} = \frac{\operatorname{Im}(\psi^*\nabla\psi)}{\sqrt{\rho}},
+                \end{aligned}
+                \]
+              </div>
+              <p>
+                where \(\widetilde{\mathbf{w}}_{\mathrm{comp}}(\mathbf{k}) = \frac{\mathbf{k}\cdot\widetilde{\mathbf{w}}(\mathbf{k})}{k^2}\mathbf{k}\)
+                and \(\widetilde{\mathbf{w}}_{\mathrm{inc}} = \widetilde{\mathbf{w}} - \widetilde{\mathbf{w}}_{\mathrm{comp}}\) are exact
+                orthogonal Helmholtz projections in Fourier space, yielding angle-integrated spectra \(E_{\mathrm{inc}}(k)\) (Kolmogorov \(k^{-5/3}\)
+                and Kelvin-wave cascades) and \(E_{\mathrm{comp}}(k)\) (weak wave turbulence).
+              </p>
+
+              <div class="theory-pager">
+                <button class="pager-btn" data-goto="spgpe" type="button">← Prev: 05 Keldysh QFT &amp; Full SPGPE</button>
+                <a class="pager-btn pager-btn-accent" href="#quickstart">Try it in Python: Quickstart →</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quickstart & Code Examples -->
+    <section id="quickstart" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Quickstart</span>
+          <h2>Expressive, composable Python API</h2>
+          <p>Stack terms into a <code>dipgpe.GPE</code> model and pass it to <code>ground_state</code>, <code>SplitStep</code>, <code>bdg.bogoliubov</code>, <code>mep.string_method</code>, or <code>hfb.hfb_popov</code>.</p>
+        </div>
+
+        <div class="code-showcase">
+          <div class="code-tabs" role="tablist" aria-label="Code examples">
+            <button class="code-tab active" data-example="kohn" role="tab">Ground State &amp; Dynamics</button>
+            <button class="code-tab" data-example="supersolid" role="tab">3D Dipolar Supersolid</button>
+            <button class="code-tab" data-example="spgpe" role="tab">Full SPGPE (γ + ε)</button>
+            <button class="code-tab" data-example="hfb" role="tab">Finite-T HFB–Popov</button>
+            <button class="code-tab" data-example="bdg" role="tab">BdG &amp; Saddle Barriers</button>
+          </div>
+
+          <div class="code-window">
+            <div class="code-window-bar">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="code-filename" id="code-filename">examples/kohn_mode.py</span>
+              <button class="copy-btn" id="copy-example-btn" type="button">Copy</button>
+            </div>
+            <pre class="code-pre"><code id="example-code" class="lang-python"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Searchable API Reference -->
+    <section id="api" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">API Reference</span>
+          <h2>Complete module &amp; symbol index</h2>
+          <p>Every signature below matches <code>src/dipgpe/</code> verbatim. Filter by module or search any class, function, or parameter.</p>
+        </div>
+
+        <div class="api-toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" />
+              <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round" />
+            </svg>
+            <input id="api-search" type="search" placeholder="Search API (e.g. Dipolar, scattering, hfb_popov, bogoliubov, cutoff)..." aria-label="Search API symbols" />
+          </div>
+          <div class="api-filters" id="api-filters" role="group" aria-label="Filter by module">
+            <button class="filter-chip active" data-cat="all" type="button">All</button>
+            <button class="filter-chip" data-cat="core" type="button">Core &amp; Terms</button>
+            <button class="filter-chip" data-cat="dynamics" type="button">Dynamics &amp; SPGPE</button>
+            <button class="filter-chip" data-cat="states" type="button">Ground States &amp; MEP</button>
+            <button class="filter-chip" data-cat="spectra" type="button">BdG &amp; Finite-T HFB</button>
+            <button class="filter-chip" data-cat="tools" type="button">Vortices, Noise &amp; Units</button>
+          </div>
+        </div>
+
+        <div class="api-grid" id="api-grid"></div>
+        <p class="api-empty hidden" id="api-empty">No API entries match your filter. Try clearing the search query.</p>
+      </div>
+    </section>
+
+    <!-- Validated Physics & Benchmarks -->
+    <section id="validation" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Physics Gates &amp; Testing</span>
+          <h2>Validated against analytic solutions &amp; literature</h2>
+          <p>DipGPE prioritizes physics correctness first, then time-to-accuracy. Every module is gated by dual-precision (<code>complex64</code> and <code>complex128</code>) physics tests.</p>
+        </div>
+
+        <div class="table-card">
+          <table class="val-table">
+            <thead>
+              <tr>
+                <th>Physics Gate</th>
+                <th>Reference / Exact Result</th>
+                <th>Measured Accuracy</th>
+                <th>Command</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>2D Harmonic Ground State</strong></td>
+                <td>Exact <em>E / N</em> = 1.0</td>
+                <td><span class="pass-pill">4.4 × 10⁻¹⁶</span></td>
+                <td><code>examples/sample_run.py</code></td>
+              </tr>
+              <tr>
+                <td><strong>Interacting Kohn Dipole Mode</strong></td>
+                <td>⟨<em>x</em>(<em>t</em>)⟩ = <em>x</em>₀ cos(ω<em>t</em>)</td>
+                <td><span class="pass-pill">1.9 × 10⁻⁶</span></td>
+                <td><code>tests/test_modes.py</code></td>
+              </tr>
+              <tr>
+                <td><strong>1D Bloch Bogoliubov Spectrum</strong></td>
+                <td>ω(<em>k</em>) = √[ε<sub><em>k</em></sub>(ε<sub><em>k</em></sub> + 2<em>gn</em>)]</td>
+                <td><span class="pass-pill">5.1 × 10⁻¹⁵</span></td>
+                <td><code>tests/test_bdg.py</code></td>
+              </tr>
+              <tr>
+                <td><strong>Cylinder vs. Sphere Dipolar Cut-off</strong></td>
+                <td>Flat 3D dipolar cloud energy</td>
+                <td><span class="pass-pill">5.0 × 10⁻⁷ rel.</span></td>
+                <td><code>tests/test_dipolar.py</code></td>
+              </tr>
+              <tr>
+                <td><strong>¹⁶⁴Dy Tube Supersolid Transition</strong></td>
+                <td>Blakie et al. (<em>a</em><sub>rot</sub>* = 92.32 <em>a</em>₀)</td>
+                <td><span class="pass-pill">92.316 <em>a</em>₀</span></td>
+                <td><code>tests/test_tube_supersolid.py</code></td>
+              </tr>
+              <tr>
+                <td><strong>Full SPGPE Nonlinear Detailed Balance</strong></td>
+                <td>Canonical 1/|<strong>k</strong>| sphere equipartition (γ=0)</td>
+                <td><span class="pass-pill">+0.00003 ± 0.0014</span></td>
+                <td><code>tests/test_full_spgpe.py</code></td>
+              </tr>
+              <tr>
+                <td><strong>Finite-<em>T</em> HFB–Popov &amp; Thermal LHY</strong></td>
+                <td>Griffin μ = <em>g</em>(<em>n</em>₀ + 2<em>ñ</em>), Landau phonon limit</td>
+                <td><span class="pass-pill">&lt; 10⁻⁷ / 10⁻³</span></td>
+                <td><code>tests/test_hfb.py</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="test-commands-grid">
+          <div class="cmd-card">
+            <div class="cmd-card-title">Fast developer test suite (~39 s, parallelized)</div>
+            <div class="cmd-card-row">
+              <code id="cmd-fast">uv run pytest</code>
+              <button class="copy-btn" data-copy-target="cmd-fast" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-card-title">Full physics validation suite (all 355 tests)</div>
+            <div class="cmd-card-row">
+              <code id="cmd-slow">uv run pytest --slow</code>
+              <button class="copy-btn" data-copy-target="cmd-slow" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="cmd-card">
+            <div class="cmd-card-title">Live browser viewer &amp; run provenance</div>
+            <div class="cmd-card-row">
+              <code id="cmd-live">uv run python -m dipgpe.live serve runs</code>
+              <button class="copy-btn" data-copy-target="cmd-live" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Citation & License -->
+    <section id="citation" class="section">
+      <div class="container cite-grid">
+        <div>
+          <span class="eyebrow">Citing DipGPE</span>
+          <h2>Open-source scientific software</h2>
+          <p class="cite-text">
+            DipGPE is released under the <strong>MIT License</strong>. If you use DipGPE in academic research,
+            please cite it using the BibTeX entry or the repository's <code>CITATION.cff</code> metadata.
+          </p>
+          <div class="cite-meta">
+            <div><span class="meta-k">Author</span><span class="meta-v">Wai Kui Wong (Independent Researcher)</span></div>
+            <div><span class="meta-k">ORCID</span><span class="meta-v"><a href="https://orcid.org/0009-0003-4244-809X" target="_blank" rel="noopener">0009-0003-4244-809X</a></span></div>
+            <div><span class="meta-k">License</span><span class="meta-v">MIT License</span></div>
+          </div>
+        </div>
+
+        <div class="code-window">
+          <div class="code-window-bar">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="code-filename">CITATION.bib</span>
+            <button class="copy-btn" data-copy-target="bibtex-code" type="button">Copy</button>
+          </div>
+          <pre class="code-pre"><code id="bibtex-code">@software{Wong_DipGPE_2026,
+  author  = {Wong, Wai Kui},
+  title   = {{DipGPE}: a GPU pseudo-spectral solver for extended
+             Gross--Pitaevskii equations},
+  version = {0.1.0},
+  year    = {2026},
+  license = {MIT},
+  url     = {https://github.com/kuchris/dipgpe-py},
+  orcid   = {https://orcid.org/0009-0003-4244-809X}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-name">DipGPE</span>
+        <span class="footer-sep">·</span>
+        <span>GPU Pseudo-Spectral eGPE Solver on PyTorch</span>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#physics">Equations</a>
+        <a href="#theory">Theory</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#api">API</a>
+        <a href="https://github.com/kuchris/dipgpe-py" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/kuchris/dipgpe-py/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

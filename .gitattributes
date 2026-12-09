@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.npz binary
+# Run records are archival: store bytes exactly so MANIFEST checksums stay valid
+runs/** -text
