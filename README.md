@@ -39,10 +39,23 @@ Documentation: **[Website & Theory Guide](https://kuchris.github.io/dipgpe-py/)*
 
 ## Install
 
-The project uses [uv](https://docs.astral.sh/uv/): `uv sync` creates `.venv`
-with Python 3.13, the CUDA 12.8 build of PyTorch (from the PyTorch index, see
-`pyproject.toml`), DipGPE itself in editable mode, and the dev tools (pytest,
-matplotlib). Run everything through `uv run`, e.g. `uv run pytest`.
+**Quick install via `pip`** (if you already have PyTorch installed, or on Linux with CUDA):
+
+```bash
+pip install git+https://github.com/kuchris/dipgpe-py.git
+```
+
+**Full setup with CUDA 12.8 PyTorch, examples, and tests via [uv](https://docs.astral.sh/uv/)** (recommended on Windows/CUDA):
+
+```bash
+git clone https://github.com/kuchris/dipgpe-py.git
+cd dipgpe-py
+uv sync
+```
+
+`uv sync` creates `.venv` with Python 3.13, the CUDA 12.8 build of PyTorch (from
+the PyTorch index in `pyproject.toml`), DipGPE in editable mode, and dev tools
+(`pytest`, `matplotlib`). Run everything through `uv run`, e.g. `uv run pytest`.
 
 ## Example
 

@@ -79,12 +79,12 @@
 
           <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Install method">
-              <button class="install-tab active" data-cmd="uv sync && uv run python examples/sample_run.py" role="tab" aria-selected="true">uv (recommended)</button>
-              <button class="install-tab" data-cmd="pip install -e ." role="tab" aria-selected="false">pip</button>
+              <button class="install-tab active" data-cmd="pip install git+https://github.com/kuchris/dipgpe-py.git" role="tab" aria-selected="true">pip</button>
+              <button class="install-tab" data-cmd="git clone https://github.com/kuchris/dipgpe-py.git &amp;&amp; cd dipgpe-py &amp;&amp; uv sync" role="tab" aria-selected="false">uv (CUDA + examples)</button>
             </div>
             <div class="install-cmd-row">
               <span class="prompt">$</span>
-              <code id="install-cmd">uv sync &amp;&amp; uv run python examples/sample_run.py</code>
+              <code id="install-cmd">pip install git+https://github.com/kuchris/dipgpe-py.git</code>
               <button class="copy-btn" data-copy-target="install-cmd" type="button">Copy</button>
             </div>
           </div>
