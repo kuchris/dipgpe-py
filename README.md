@@ -1,26 +1,78 @@
+<div align="center">
+
 # DipGPE
 
+**A GPU pseudo-spectral Python solver for 1D / 2D / 3D extended Gross–Pitaevskii equations on PyTorch.**
+
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776ab.svg)](pyproject.toml)
+[![PyTorch CUDA/CPU](https://img.shields.io/badge/PyTorch-CUDA%20%7C%20CPU-ee4c2c.svg)](pyproject.toml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Docs & Theory](https://img.shields.io/badge/Docs-%26%20Theory-0891b2.svg)](https://kuchris.github.io/dipgpe-py/)
 [![Examples](https://img.shields.io/badge/Examples-12%20GPU%20Recipes-10b981.svg)](https://kuchris.github.io/dipgpe-py/examples.html)
 [![Cite](https://img.shields.io/badge/Cite-CITATION.cff-6366f1.svg)](#citing-and-licence)
 
-A GPU pseudo-spectral solver for (extended) Gross–Pitaevskii equations on
-uniform periodic grids, written in Python on PyTorch (CUDA or CPU, 1D/2D/3D).
+[Website & Theory Guide](https://kuchris.github.io/dipgpe-py/) · [Examples Gallery](https://kuchris.github.io/dipgpe-py/examples.html) · [User Guide](docs/USER_GUIDE.md) · [Install](#install) · [Cite](#citing-and-licence)
 
-- Real-time dynamics: Strang and fourth-order (Yoshida) split-step schemes,
-  time-dependent potentials, rotation applied exactly, batched fields; on CUDA
+<br />
+
+<img src="docs/assets/results/ex08_rot_supersolid.png" alt="3D rotating 164Dy dipolar supersolid hosting 5 quantized interstitial vortices" width="840" />
+
+<sub><em>3D pancake <sup>164</sup>Dy dipolar supersolid (&epsilon;<sub>dd</sub> = 1.404, N = 40&thinsp;000, cylindrical dipolar cut-off): non-rotating 3-droplet ground state (f<sub>NCRI</sub> = 0.905) and rotating &Omega; = 0.45 state hosting 5 quantized +1 vortices pinned in the low-density interstitials.</em></sub>
+
+</div>
+
+---
+
+- **Real-time dynamics**: Strang (2nd-order) and Yoshida (4th-order) split-step schemes,
+  time-dependent potentials/ramps, exact rotating frame (`−Ω L_z`), three-body loss, and batched fields; on CUDA
   the pointwise work of each substep is one fused kernel (`dipgpe.kernels`).
-- Ground states by Riemannian preconditioned nonlinear conjugate gradient on
-  the norm sphere (much faster than imaginary time; metastable states kept).
-- Contact, dipolar (spherical, tube and cylindrical cut-offs) and
-  Lee–Huang–Yang terms: quantum droplets and dipolar supersolids.
-- Bogoliubov–de Gennes spectra with Bloch quasi-momentum, superfluid fraction
-  from phase twists, nonclassical rotational inertia, vortex detection in 2D/3D.
-- Provenance: every run records command, parameters, commit, environment,
-  results and checksums (`dipgpe.runs`).
+- **Ground states & saddle barriers**: Riemannian preconditioned nonlinear conjugate gradient on
+  the norm sphere (`ground_state`, 16×–91× faster than imaginary time while keeping metastable states),
+  upwind string minimum energy paths (`mep.string_method`), and Newton–MINRES saddle refinement (`mep.refine_saddle`).
+- **Dipolar & LHY physics**: contact, dipolar (spherical, tube, cylindrical, and quasi-2D cut-offs), and
+  Lee–Huang–Yang quantum-fluctuation terms for quantum droplets and dipolar supersolids.
+- **Spectra, vortices & turbulence**: matrix-free Bloch Bogoliubov–de Gennes spectra (`bdg.bogoliubov`),
+  Leggett phase-twist superfluid fraction, NCRI, 2D/3D quantized vortex tracking, and Helmholtz kinetic-energy spectra.
+- **Finite temperature**: full microscopic SPGPE (growth `γ` + norm-conserving `1/|k|` scattering `ε` with strict nonlinear Gibbs detailed balance), Bose-calibrated coloured noise, modal HFB–Popov (`hfb.hfb_popov`), and 3D dipolar `ThermalFluctuation`.
+- **Provenance & live viewer**: every run records command, parameters, commit, environment,
+  results and checksums (`dipgpe.runs`), with live 2D/3D browser playback (`dipgpe.live`).
 
-Documentation: **[Website & Theory Guide](https://kuchris.github.io/dipgpe-py/)** · **[Examples Gallery](https://kuchris.github.io/dipgpe-py/examples.html)** · [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (user manual).
+## Visual highlights
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://kuchris.github.io/dipgpe-py/examples.html#tube-supersolid-twist">
+        <img src="docs/assets/results/ex07_tube_supersolid.png" alt="164Dy tube supersolid" width="100%" />
+      </a>
+      <br /><sub><strong><sup>164</sup>Dy Tube Supersolid</strong> &amp; Leggett Superfluid Fraction (<em>f<sub>s</sub></em> = 0.672)</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://kuchris.github.io/dipgpe-py/examples.html#vortex-reconnection-3d">
+        <img src="docs/assets/results/ex06_rings3d.png" alt="3D vortex ring reconnection" width="100%" />
+      </a>
+      <br /><sub><strong>3D Vortex Ring Reconnection</strong> (128&sup3; GPU filament tracking)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://kuchris.github.io/dipgpe-py/examples.html#quantum-turbulence-2d">
+        <img src="docs/assets/results/ex05_turbulence2d.png" alt="2D quantum turbulence and Helmholtz spectra" width="100%" />
+      </a>
+      <br /><sub><strong>2D Quantum Turbulence</strong> &amp; Helmholtz Spectra (<em>k</em><sup>&minus;3</sup> core tail)</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://kuchris.github.io/dipgpe-py/examples.html#finite-t-hfb-popov-and-thermal-lhy">
+        <img src="docs/assets/results/ex12_hfb_thermal.png" alt="Finite-T HFB-Popov bimodal condensate and thermal halo" width="100%" />
+      </a>
+      <br /><sub><strong>Finite-<em>T</em> HFB&ndash;Popov</strong> Bimodal Halo &amp; Dipolar Thermal LHY</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://kuchris.github.io/dipgpe-py/examples.html"><strong>Browse all 12 GPU-verified examples with plots &amp; code &rarr;</strong></a>
+</p>
 
 ## Package layout
 
