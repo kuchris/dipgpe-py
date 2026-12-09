@@ -1,5 +1,10 @@
 # DipGPE
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Docs & Theory](https://img.shields.io/badge/Docs-%26%20Theory-0891b2.svg)](https://kuchris.github.io/dipgpe-py/)
+[![Examples](https://img.shields.io/badge/Examples-12%20GPU%20Recipes-10b981.svg)](https://kuchris.github.io/dipgpe-py/examples.html)
+[![Cite](https://img.shields.io/badge/Cite-CITATION.cff-6366f1.svg)](#citing-and-licence)
+
 A GPU pseudo-spectral solver for (extended) Gross–Pitaevskii equations on
 uniform periodic grids, written in Python on PyTorch (CUDA or CPU, 1D/2D/3D).
 
@@ -191,6 +196,45 @@ position/phase), giving ~1e-3 relative error after ~1e4 steps.
 
 ## Citing and licence
 
-DipGPE is released under the MIT licence ([LICENSE](LICENSE)). If you use it in
-research, please cite it: [CITATION.cff](CITATION.cff) has the citation (and
-will have the paper reference once published).
+If you use **DipGPE** in academic work, please cite it (you can also click GitHub's **"Cite this repository"** button in the right sidebar, backed by [CITATION.cff](CITATION.cff), or download `.bib` / `.ris` files from the [documentation website](https://kuchris.github.io/dipgpe-py/#citation)):
+
+**BibTeX**
+
+```bibtex
+@software{Wong_DipGPE_2026,
+  author  = {Wong, Wai Kui},
+  title   = {{DipGPE}: a GPU pseudo-spectral solver for extended
+             Gross--Pitaevskii equations},
+  version = {0.1.0},
+  year    = {2026},
+  license = {MIT},
+  url     = {https://github.com/kuchris/dipgpe-py},
+  orcid   = {https://orcid.org/0009-0003-4244-809X}
+}
+```
+
+**Plain text (APS / Phys. Rev.)**
+
+> W. K. Wong, *DipGPE: a GPU pseudo-spectral solver for extended Gross–Pitaevskii equations*, v0.1.0 (2026), https://github.com/kuchris/dipgpe-py.
+
+**Plain text (APA)**
+
+> Wong, W. K. (2026). *DipGPE: a GPU pseudo-spectral solver for extended Gross–Pitaevskii equations* (Version 0.1.0) [Computer software]. https://github.com/kuchris/dipgpe-py
+
+<details>
+<summary><strong>RIS format (Zotero / EndNote / Mendeley)</strong></summary>
+
+```ris
+TY  - COMP
+AU  - Wong, Wai Kui
+TI  - DipGPE: a GPU pseudo-spectral solver for extended Gross-Pitaevskii equations
+PY  - 2026
+ET  - 0.1.0
+UR  - https://github.com/kuchris/dipgpe-py
+N1  - License: MIT; ORCID: https://orcid.org/0009-0003-4244-809X
+ER  -
+```
+
+</details>
+
+**Licence:** Released under the [MIT License](LICENSE) — free for academic and commercial use, modification, and redistribution with attribution.

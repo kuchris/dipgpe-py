@@ -875,4 +875,94 @@ print(f"Barrier ΔE = {s_info['barrier']:.6f},  Morse index = {int((lam < 0).sum
       renderTheoryMath();
     });
   }
+
+  /* ── Multi-Format Citation Widget & File Downloads ─────────────────────── */
+  const CITATIONS = {
+    bibtex: {
+      file: "dipgpe.bib",
+      text: `@software{Wong_DipGPE_2026,
+  author  = {Wong, Wai Kui},
+  title   = {{DipGPE}: a GPU pseudo-spectral solver for extended
+             Gross--Pitaevskii equations},
+  version = {0.1.0},
+  year    = {2026},
+  license = {MIT},
+  url     = {https://github.com/kuchris/dipgpe-py},
+  orcid   = {https://orcid.org/0009-0003-4244-809X}
+}`,
+    },
+    aps: {
+      file: "APS_citation.txt",
+      text: `W. K. Wong, DipGPE: a GPU pseudo-spectral solver for extended Gross–Pitaevskii equations, v0.1.0 (2026), https://github.com/kuchris/dipgpe-py.`,
+    },
+    apa: {
+      file: "APA_citation.txt",
+      text: `Wong, W. K. (2026). DipGPE: a GPU pseudo-spectral solver for extended Gross–Pitaevskii equations (Version 0.1.0) [Computer software]. https://github.com/kuchris/dipgpe-py`,
+    },
+    ris: {
+      file: "dipgpe.ris",
+      text: `TY  - COMP
+AU  - Wong, Wai Kui
+TI  - DipGPE: a GPU pseudo-spectral solver for extended Gross-Pitaevskii equations
+PY  - 2026
+ET  - 0.1.0
+UR  - https://github.com/kuchris/dipgpe-py
+N1  - License: MIT; ORCID: https://orcid.org/0009-0003-4244-809X
+ER  -`,
+    },
+  };
+
+  let activeCite = "bibtex";
+  const citeCodeEl = document.getElementById("cite-code");
+  const citeFileEl = document.getElementById("cite-filename");
+  const copyCiteBtn = document.getElementById("copy-cite-btn");
+
+  function showCitation(key) {
+    const c = CITATIONS[key];
+    if (!c || !citeCodeEl) return;
+    activeCite = key;
+    document.querySelectorAll(".cite-tab").forEach((t) => {
+      const on = t.dataset.cite === key;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    citeFileEl.textContent = c.file;
+    citeCodeEl.textContent = c.text;
+  }
+
+  function downloadText(filename, content, mime = "text/plain;charset=utf-8") {
+    const blob = new Blob([content + "\n"], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.querySelectorAll(".cite-tab").forEach((tab) => {
+    tab.addEventListener("click", () => showCitation(tab.dataset.cite));
+  });
+
+  if (copyCiteBtn) {
+    copyCiteBtn.addEventListener("click", () => {
+      const c = CITATIONS[activeCite];
+      if (c && navigator.clipboard) {
+        navigator.clipboard.writeText(c.text).then(() => flashCopy(copyCiteBtn));
+      }
+    });
+  }
+
+  const dlBibBtn = document.getElementById("dl-bib-btn");
+  if (dlBibBtn) {
+    dlBibBtn.addEventListener("click", () => downloadText("dipgpe.bib", CITATIONS.bibtex.text, "application/x-bibtex"));
+  }
+  const dlRisBtn = document.getElementById("dl-ris-btn");
+  if (dlRisBtn) {
+    dlRisBtn.addEventListener("click", () => downloadText("dipgpe.ris", CITATIONS.ris.text, "application/x-research-info-systems"));
+  }
+
+  showCitation("bibtex");
 })();

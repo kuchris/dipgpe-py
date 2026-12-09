@@ -2,8 +2,10 @@
 cff-version: 1.2.0
 message: "If you use DipGPE in your research, please cite it as below (and the paper describing it, once published)."
 title: "DipGPE: a GPU pseudo-spectral solver for extended Gross-Pitaevskii equations"
+abstract: "A GPU pseudo-spectral Python solver on PyTorch for 1D/2D/3D extended Gross-Pitaevskii equations: dipolar quantum droplets and supersolids, Lee-Huang-Yang fluctuations, Riemannian CG ground states, matrix-free Bloch Bogoliubov-de Gennes spectra, saddle-point barriers, full microscopic SPGPE, and finite-temperature HFB-Popov."
 type: software
 version: 0.1.0
+date-released: "2026-12-09"
 license: MIT
 authors:
   - family-names: "Wong"

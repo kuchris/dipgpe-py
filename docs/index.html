@@ -1208,35 +1208,53 @@
     <section id="citation" class="section">
       <div class="container cite-grid">
         <div>
-          <span class="eyebrow">Citing DipGPE</span>
-          <h2>Open-source scientific software</h2>
+          <span class="eyebrow">Citing &amp; License</span>
+          <h2>Cite DipGPE in one click</h2>
           <p class="cite-text">
-            DipGPE is released under the <strong>MIT License</strong>. If you use DipGPE in academic research,
-            please cite it using the BibTeX entry or the repository's <code>CITATION.cff</code> metadata.
+            DipGPE is open-source scientific software released under the
+            <a href="https://github.com/kuchris/dipgpe-py/blob/main/LICENSE" target="_blank" rel="noopener"><strong>MIT License</strong></a>.
+            Pick your preferred format to copy, download a <code>.bib</code> / <code>.ris</code> file for LaTeX, Zotero, or EndNote,
+            or use GitHub's <em>"Cite this repository"</em> button powered by <code>CITATION.cff</code>.
           </p>
+
+          <div class="license-pills" aria-label="MIT License permissions">
+            <span class="pass-pill">Commercial use ✓</span>
+            <span class="pass-pill">Modification ✓</span>
+            <span class="pass-pill">Distribution ✓</span>
+            <span class="badge">Attribution &amp; notice required</span>
+          </div>
+
           <div class="cite-meta">
             <div><span class="meta-k">Author</span><span class="meta-v">Wai Kui Wong (Independent Researcher)</span></div>
             <div><span class="meta-k">ORCID</span><span class="meta-v"><a href="https://orcid.org/0009-0003-4244-809X" target="_blank" rel="noopener">0009-0003-4244-809X</a></span></div>
-            <div><span class="meta-k">License</span><span class="meta-v">MIT License</span></div>
+            <div><span class="meta-k">Version</span><span class="meta-v mono">v0.1.0 (2026)</span></div>
+            <div><span class="meta-k">License</span><span class="meta-v"><a href="https://github.com/kuchris/dipgpe-py/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a> · <a href="https://github.com/kuchris/dipgpe-py/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a></span></div>
           </div>
         </div>
 
-        <div class="code-window">
-          <div class="code-window-bar">
-            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            <span class="code-filename">CITATION.bib</span>
-            <button class="copy-btn" data-copy-target="bibtex-code" type="button">Copy</button>
+        <div class="cite-widget">
+          <div class="cite-tabs" role="tablist" aria-label="Citation format">
+            <button class="cite-tab active" data-cite="bibtex" role="tab" aria-selected="true" type="button">BibTeX</button>
+            <button class="cite-tab" data-cite="aps" role="tab" aria-selected="false" type="button">APS / Phys. Rev.</button>
+            <button class="cite-tab" data-cite="apa" role="tab" aria-selected="false" type="button">APA</button>
+            <button class="cite-tab" data-cite="ris" role="tab" aria-selected="false" type="button">RIS (Zotero / EndNote)</button>
           </div>
-          <pre class="code-pre"><code id="bibtex-code">@software{Wong_DipGPE_2026,
-  author  = {Wong, Wai Kui},
-  title   = {{DipGPE}: a GPU pseudo-spectral solver for extended
-             Gross--Pitaevskii equations},
-  version = {0.1.0},
-  year    = {2026},
-  license = {MIT},
-  url     = {https://github.com/kuchris/dipgpe-py},
-  orcid   = {https://orcid.org/0009-0003-4244-809X}
-}</code></pre>
+
+          <div class="code-window">
+            <div class="code-window-bar">
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="code-filename" id="cite-filename">dipgpe.bib</span>
+              <button class="copy-btn" id="copy-cite-btn" type="button">Copy</button>
+            </div>
+            <pre class="code-pre cite-pre"><code id="cite-code"></code></pre>
+          </div>
+
+          <div class="cite-downloads">
+            <button class="cite-dl-btn" id="dl-bib-btn" type="button">↓ Download .bib</button>
+            <button class="cite-dl-btn" id="dl-ris-btn" type="button">↓ Download .ris</button>
+            <a class="cite-dl-btn" href="https://github.com/kuchris/dipgpe-py/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff ↗</a>
+            <a class="cite-dl-btn" href="https://github.com/kuchris/dipgpe-py/blob/main/LICENSE" target="_blank" rel="noopener">MIT License ↗</a>
+          </div>
         </div>
       </div>
     </section>
