@@ -7,7 +7,7 @@ venv/
 .pytest_cache/
 
 # Simulation output (never committed)
-results/
+/results/
 *.npz
 *.npy
 *.h5
