@@ -1,6 +1,6 @@
 # DipGPE
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Docs & Theory](https://img.shields.io/badge/Docs-%26%20Theory-0891b2.svg)](https://kuchris.github.io/dipgpe-py/)
 [![Examples](https://img.shields.io/badge/Examples-12%20GPU%20Recipes-10b981.svg)](https://kuchris.github.io/dipgpe-py/examples.html)
 [![Cite](https://img.shields.io/badge/Cite-CITATION.cff-6366f1.svg)](#citing-and-licence)
@@ -207,7 +207,7 @@ If you use **DipGPE** in academic work, please cite it (you can also click GitHu
              Gross--Pitaevskii equations},
   version = {0.1.0},
   year    = {2026},
-  license = {MIT},
+  license = {GPL-3.0-or-later},
   url     = {https://github.com/kuchris/dipgpe-py},
   orcid   = {https://orcid.org/0009-0003-4244-809X}
 }
@@ -231,10 +231,10 @@ TI  - DipGPE: a GPU pseudo-spectral solver for extended Gross-Pitaevskii equatio
 PY  - 2026
 ET  - 0.1.0
 UR  - https://github.com/kuchris/dipgpe-py
-N1  - License: MIT; ORCID: https://orcid.org/0009-0003-4244-809X
+N1  - License: GPL-3.0-or-later; ORCID: https://orcid.org/0009-0003-4244-809X
 ER  -
 ```
 
 </details>
 
-**Licence:** Released under the [MIT License](LICENSE) — free for academic and commercial use, modification, and redistribution with attribution.
+**Licence:** Released under the [GNU General Public License v3.0 (GPLv3)](LICENSE) — free to use, study, modify, and share; any distributed derivative works must remain open-source under GPLv3.

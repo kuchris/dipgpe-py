@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "dipgpe"
 version = "0.1.0"
 description = "Uniform-grid pseudo-spectral Gross-Pitaevskii solver"
-license = {text = "MIT"}
+license = {text = "GPL-3.0-or-later"}
 requires-python = ">=3.11"
 dependencies = ["numpy>=2", "torch>=2.4"]
 

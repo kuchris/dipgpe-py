@@ -886,7 +886,7 @@ print(f"Barrier ΔE = {s_info['barrier']:.6f},  Morse index = {int((lam < 0).sum
              Gross--Pitaevskii equations},
   version = {0.1.0},
   year    = {2026},
-  license = {MIT},
+  license = {GPL-3.0-or-later},
   url     = {https://github.com/kuchris/dipgpe-py},
   orcid   = {https://orcid.org/0009-0003-4244-809X}
 }`,
@@ -907,7 +907,7 @@ TI  - DipGPE: a GPU pseudo-spectral solver for extended Gross-Pitaevskii equatio
 PY  - 2026
 ET  - 0.1.0
 UR  - https://github.com/kuchris/dipgpe-py
-N1  - License: MIT; ORCID: https://orcid.org/0009-0003-4244-809X
+N1  - License: GPL-3.0-or-later; ORCID: https://orcid.org/0009-0003-4244-809X
 ER  -`,
     },
   };

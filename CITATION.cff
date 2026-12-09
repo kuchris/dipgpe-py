@@ -6,7 +6,7 @@ abstract: "A GPU pseudo-spectral Python solver on PyTorch for 1D/2D/3D extended 
 type: software
 version: 0.1.0
 date-released: "2026-12-09"
-license: MIT
+license: GPL-3.0-or-later
 authors:
   - family-names: "Wong"
     given-names: "Wai Kui"
