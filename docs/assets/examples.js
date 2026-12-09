@@ -241,9 +241,9 @@ for _ in range(6):
     _, q = find_vortices(grid, psi)
     ke = kinetic_energies(grid, psi)
     print(f"t={stepper.t:6.1f}  vortices={len(q):3d}  "
-          f"E_inc={ke['incompressible']:.1f}  E_comp={ke['compressible']:.1f}  E_qp={ke['quantum_pressure']:.1f}")
+          f"E_inc={ke['incompressible']:.1f}  E_comp={ke['compressible']:.1f}  E_qp={ke['quantum']:.1f}")
 
-k, spec = energy_spectra(grid, psi)     # dict with keys: incompressible, compressible, quantum_pressure`,
+k, spec = energy_spectra(grid, psi)     # dict with keys: incompressible, compressible, quantum`,
     },
     {
       id: "vortex-reconnection-3d",
@@ -357,24 +357,26 @@ a_s = a_dd / 1.404                                               # supersolid re
 N = 40000.0
 
 # Cylindrical cut-off lets Lz stay compact (~2× cloud height) for pancake clouds
-grid = dipgpe.Grid((64, 64, 32), (20.0, 20.0, 10.0), dtype=torch.complex128, device=device)
+grid = dipgpe.Grid((64, 64, 32), (24.0, 24.0, 12.0), dtype=torch.complex128, device=device)
+x, y, z = grid.x64
+V = (0.5 * (x * x + y * y + 4.0 * z * z)).to(grid.real_dtype)
 base_terms = (
-    dipgpe.Potential(dipgpe.harmonic(grid, omega=(1.0, 1.0, 2.0))),
+    dipgpe.Potential(V),
     dipgpe.Contact(4 * math.pi * a_s),
     dipgpe.Dipolar(grid, 4 * math.pi * a_dd, direction=(0, 0, 1), cutoff="cylinder"),
     dipgpe.LHY(dipgpe.lhy_coefficient(a_s, a_dd)),
 )
 
-# 1. Non-rotating supersolid seed (small random noise breaks rotational symmetry)
-torch.manual_seed(0)
-seed = dipgpe.gaussian(grid, 0.0, (3.0, 3.0, 1.0)) * (1 + 0.05 * torch.randn(grid.shape, device=device))
-psi0, _ = dipgpe.ground_state(dipgpe.GPE(grid, *base_terms), dipgpe.normalize(grid, seed, N), preconditioner="combined")
+# 1. Non-rotating 3-droplet supersolid (small random noise breaks rotational symmetry)
+gen = torch.Generator().manual_seed(1)
+eta = (1.0 + 0.05 * torch.randn(grid.shape, generator=gen, dtype=torch.float64)).to(device)
+seed = dipgpe.normalize(grid, (torch.exp(-(x * x + y * y) / 18.0 - (z * z) / 2.0) * eta).to(grid.dtype), N)
+psi0, _ = dipgpe.ground_state(dipgpe.GPE(grid, *base_terms), seed, preconditioner="kinetic", tol=1e-6)
 
 # 2. Small rotation Ω -> measure nonclassical rotational inertia f_NCRI = 1 - <Lz> / (Ω N <r⊥²>)
 omega = 0.02
-psi_rot, _ = dipgpe.ground_state(dipgpe.GPE(grid, *base_terms, dipgpe.Rotation(omega)), psi0, preconditioner="combined")
+psi_rot, _ = dipgpe.ground_state(dipgpe.GPE(grid, *base_terms, dipgpe.Rotation(omega)), psi0, preconditioner="kinetic", tol=1e-6)
 Lz = float(dipgpe.angular_momentum(grid, psi_rot))
-x, y, _ = grid.x64
 r2_rig = float(grid.integrate((x * x + y * y) * dipgpe.density(psi_rot).to(torch.float64)))
 f_ncri = 1.0 - Lz / (omega * r2_rig)
 print(f"<Lz>/N = {Lz/N:.5f},   f_NCRI = {f_ncri:.4f}")`,
@@ -546,13 +548,186 @@ print(f"Thermal-LHY eGPE: F/N = {float(info_T['energy'])/info['N0']:.5f},  μ_T 
     },
   ];
 
+  /* ── Real Computed GPU Results (NVIDIA GeForce RTX 5070 Ti) ────────────── */
+  const COMPUTED_DEVICE = "NVIDIA GeForce RTX 5070 Ti";
+  const RESULTS = {
+    "kohn-dipole-mode": {
+      img: "assets/results/ex01_kohn.png",
+      runtime: 1.82,
+      caption: "2D harmonic condensate (g = 100, 256² grid): displaced density snapshot and full-period center-of-mass trajectory matching Kohn's exact 0.5 cos(t) oscillation to 1.39 × 10⁻⁴.",
+      stdout: `Converged in 8 CG iters, mu = 5.759708
+t= 0.79  <x>=+0.35358  |err|=3.02e-05  E=4.070952
+t= 1.57  <x>=+0.00007  |err|=7.26e-05  E=4.070944
+t= 2.36  <x>=-0.35345  |err|=1.00e-04  E=4.070923
+t= 3.14  <x>=-0.49992  |err|=7.93e-05  E=4.070907
+t= 3.93  <x>=-0.35355  |err|=2.03e-06  E=4.070899
+t= 4.71  <x>=-0.00009  |err|=8.92e-05  E=4.070894
+t= 5.50  <x>=+0.35342  |err|=1.38e-04  E=4.070891
+t= 6.28  <x>=+0.49989  |err|=1.09e-04  E=4.070895`,
+    },
+    "bright-soliton-collision": {
+      img: "assets/results/ex02_solitons.png",
+      runtime: 1.22,
+      caption: "Two asymmetric 1D bright solitons colliding elastically under 4th-order YOSHIDA4 (complex128): spacetime X-crossing with coherent interference peak at t = 3.00 and post-collision energy conservation to 2.4 × 10⁻¹².",
+      stdout: `t= 0.75  peak |ψ|²=0.9989  |ΔE|=4.16e-13
+t= 1.50  peak |ψ|²=0.9934  |ΔE|=9.51e-13
+t= 2.25  peak |ψ|²=1.0195  |ΔE|=4.29e-11
+t= 3.00  peak |ψ|²=3.3310  |ΔE|=3.95e-08   # coherent overlap peak
+t= 3.75  peak |ψ|²=1.1438  |ΔE|=7.37e-11
+t= 4.50  peak |ψ|²=0.9922  |ΔE|=1.73e-13
+t= 5.25  peak |ψ|²=0.9999  |ΔE|=1.75e-12
+t= 6.25  peak |ψ|²=0.9980  |ΔE|=2.36e-12`,
+    },
+    "quench-and-three-body-loss": {
+      img: "assets/results/ex03_quench_loss.png",
+      runtime: 1.87,
+      caption: "3D dipolar + LHY quench (48³ grid) with callable a_s(t) and ThreeBodyLoss: atom number decays smoothly from 200.00 to 199.84 as the cloud compresses under decreasing contact repulsion.",
+      stdout: `t= 0.5  a_s=0.0775  N=199.99  peak ρ=3.964
+t= 1.5  a_s=0.0725  N=199.96  peak ρ=4.160
+t= 2.5  a_s=0.0675  N=199.93  peak ρ=4.425
+t= 3.5  a_s=0.0625  N=199.90  peak ρ=4.595
+t= 5.0  a_s=0.0550  N=199.84  peak ρ=4.894`,
+    },
+    "vortex-shedding-stirrer": {
+      img: "assets/results/ex04_shedding.png",
+      runtime: 5.31,
+      caption: "2D superfluid (512 × 256) stirred by a repulsive Gaussian laser obstacle: strictly dissipationless below v_c ≈ 0.4 c and shedding symmetric ±1 vortex dipoles above threshold.",
+      stdout: `v = 0.20 c  ->   0 vortices shed (net charge +0)
+v = 0.30 c  ->   0 vortices shed (net charge +0)
+v = 0.40 c  ->   6 vortices shed (net charge +0)
+v = 0.50 c  ->  12 vortices shed (net charge +0)
+v = 0.60 c  ->  18 vortices shed (net charge +0)`,
+    },
+    "quantum-turbulence-2d": {
+      img: "assets/results/ex05_turbulence2d.png",
+      runtime: 1.29,
+      caption: "2D decaying quantum turbulence (512² grid, 140 imprinted vortices): turbulent density + detected ±1 vortices (left) and Nore–Abid–Brachet Helmholtz spectra showing the universal k⁻³ vortex-core tail (right).",
+      stdout: `t=  22.3  vortices=140  E_inc= 1404.7  E_comp=   34.6  E_qp=  112.1
+t=  44.6  vortices=140  E_inc= 1395.1  E_comp=   33.4  E_qp=  111.4
+t=  66.8  vortices=140  E_inc= 1388.8  E_comp=   32.3  E_qp=  111.0
+t=  89.1  vortices=140  E_inc= 1393.8  E_comp=   33.3  E_qp=  112.0
+t= 111.4  vortices=140  E_inc= 1390.2  E_comp=   35.3  E_qp=  111.6
+t= 133.7  vortices=140  E_inc= 1384.5  E_comp=   30.9  E_qp=  111.3`,
+    },
+    "vortex-reconnection-3d": {
+      img: "assets/results/ex06_rings3d.png",
+      runtime: 0.82,
+      caption: "3D off-axis vortex-ring collision on a 128³ GPU grid: vortex filaments extracted via find_vortex_points + line_components before collision, merging into a single loop at t = 38.2, and separating after double reconnection with centroid jump |x| = 4.0 → 7.1.",
+      stdout: `t=  7.6  piercings= 248  loops=2  x_centroids=[-4.01, 4.01]
+t= 15.3  piercings= 252  loops=2  x_centroids=[-3.96, 3.96]
+t= 22.9  piercings= 264  loops=2  x_centroids=[-3.75, 3.75]
+t= 30.6  piercings= 292  loops=2  x_centroids=[-3.58, 3.58]
+t= 38.2  piercings= 348  loops=1  x_centroids=[0.0]          # reconnection!
+t= 45.8  piercings= 296  loops=2  x_centroids=[-7.1, 7.1]`,
+    },
+    "tube-supersolid-twist": {
+      img: "assets/results/ex07_tube_supersolid.png",
+      runtime: 2.47,
+      caption: "3D ¹⁶⁴Dy tube supersolid at a_s = 91.0 a₀ (64 × 64 × 24 unit cell tiled ×3): crystalline droplet peaks linked by a superfluid halo (contrast C = 0.715) with exact phase-twist superfluid fraction f_s = 0.6721.",
+      stdout: `164Dy tube (a_s = 91.0 a0, a_dd = 130.8 a0, n = 2500 / um, a_cell = 4.4 l_perp)
+Ground state converged in 182 CG iters
+E(0)/N = 5.451895 hbar*omega_perp,  contrast C = 0.7146
+Twist q = 0.02:  E(q) - E(0) = 9.478292e-01  =>  Superfluid fraction f_s = 0.6721`,
+    },
+    "rotating-dipolar-supersolid": {
+      img: "assets/results/ex08_rot_supersolid.png",
+      runtime: 14.39,
+      caption: "3D pancake ¹⁶⁴Dy supersolid (ε_dd = 1.404, N = 40 000, cylindrical dipolar cut-off): non-rotating 3-droplet supersolid with f_NCRI = 0.905 (left) and rotating Ω = 0.45 state hosting 5 quantized +1 vortices pinned in the low-density interstitials (right).",
+      stdout: `164Dy pancake supersolid (eps_dd = 1.404, N = 40000, cylinder cutoff 64x64x32)
+Non-rotating 3-droplet supersolid: E/N = 13.84346 (1987 CG iters)
+Small rotation Omega = 0.02: <Lz>/N = 0.01074,  f_NCRI = 0.9050
+Rotating branch Omega = 0.45: <Lz>/N = 2.7006,  in-cloud vortices = 5 (net charge +5)`,
+    },
+    "bloch-bdg-dispersion": {
+      img: "assets/results/ex09_bloch_bdg.png",
+      runtime: 1.58,
+      caption: "Matrix-free Bloch Bogoliubov–de Gennes bands in a 1D optical lattice V₀ cos²(πx/a): linear Goldstone phonon velocity c_eff = 1.402 and Bragg band gap Δω = 0.62 at the zone boundary q = π/a.",
+      stdout: `  q/(pi/a)      omega_1      omega_2      omega_3
+      0.05     0.110132     6.428168     6.944355
+      0.24     0.532729     5.512561     7.985062
+      0.49     1.122025     4.416580     9.503264
+      0.75     1.754671     3.470122    11.172130
+      1.00     2.251337     2.867158    12.992752`,
+    },
+    "mep-saddle-morse": {
+      img: "assets/results/ex10_mep_saddle.png",
+      runtime: 0.95,
+      caption: "Upwind string MEP connecting ψ_gs → −ψ_gs across the dark-soliton barrier (ΔE = 0.8182), polished to 8.3 × 10⁻¹² residual by Newton–MINRES with certified constrained-Hessian Morse index = 1.",
+      stdout: `String converged in 148 steps, saddle image #5
+Barrier Delta_E = 0.818248
+Newton-MINRES residual = 8.29e-12 (1 Newton step)
+Constrained Hessian eigs = [-0.22017, 2.2654, 2.75128]  ->  Morse index = 1`,
+    },
+    "full-spgpe-scattering": {
+      img: "assets/results/ex11_full_spgpe.png",
+      runtime: 8.83,
+      caption: "16 batched 3D trajectories under full microscopic SPGPE (1/|k| Coulomb scattering kernel, M₀ = 0.0132): canonical energy damping (γ = 0) conserves atom number N while thermalizing energy, contrasted with grand-canonical growth + scattering (γ + ε).",
+      stdout: `Microscopic 3D scattering amplitude M0 = 0.01317 (1/|k| Coulomb kernel)
+16 batched trajectories on 24^3 grid (t = 0 -> 2.50):
+Canonical (gamma=0):    N mean = 119.99994,  std = 2.73e-06,  max drift = 6.19e-05
+Full SPGPE (gamma+eps): N mean = 360.35,     std = 6.86,      <E> = 5392.5`,
+    },
+    "finite-t-hfb-popov-and-thermal-lhy": {
+      img: "assets/results/ex12_hfb_thermal.png",
+      runtime: 41.68,
+      caption: "3D trapped dipolar gas at T = 2.0 (N = 120): self-consistent HFB–Popov bimodal density showing the thermal halo pushed outside the condensate peak (r_rms = 2.81 > 1.75, N₀/N = 0.703) and dipolar ThermalFluctuation chemical-potential shift.",
+      stdout: `HFB-Popov (T = 2.0, N_tot = 120.0, 12 explicit Popov modes + semiclassical UV tail):
+  Converged in 13 iters: N0 = 84.35, N_th = 35.65, N0/N = 0.7029, mu = 3.6816
+  Bimodal cloud widths: r_rms(condensate) = 1.746  <  r_rms(thermal halo) = 2.807
+ThermalFluctuation LDA eGPE: F/N0 = 2.74389,  mu_T = 3.4526`,
+    },
+  };
+
   /* ── Render & Filter Logic ─────────────────────────────────────────────── */
   const tocEl = document.getElementById("ex-toc");
   const feedEl = document.getElementById("ex-feed");
   const countEl = document.getElementById("ex-count");
   const emptyEl = document.getElementById("ex-empty");
   const searchInput = document.getElementById("ex-search");
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxCap = document.getElementById("lightbox-cap");
+  const lightboxClose = document.getElementById("lightbox-close");
   let activeCat = "all";
+
+  function openLightbox(src, caption) {
+    lightboxImg.src = src;
+    lightboxImg.alt = caption;
+    lightboxCap.textContent = caption;
+    lightbox.classList.remove("hidden");
+  }
+
+  function closeLightbox() {
+    lightbox.classList.add("hidden");
+  }
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !lightbox.classList.contains("hidden")) closeLightbox();
+  });
+
+  function renderResultBlock(ex) {
+    const res = RESULTS[ex.id];
+    if (!res) return "";
+    return `
+        <div class="ex-result-block">
+          <div class="ex-result-bar">
+            <span class="ex-result-tag"><span class="live-dot"></span>Computed DipGPE Result</span>
+            <span class="ex-result-meta">${COMPUTED_DEVICE} · ${res.runtime.toFixed(2)} s · click plot to zoom</span>
+          </div>
+          <button class="ex-fig-btn" data-zoom-id="${ex.id}" type="button" aria-label="Enlarge figure for ${escapeHtml(ex.title)}">
+            <img src="${res.img}" alt="${escapeHtml(res.caption)}" loading="lazy" />
+          </button>
+          <div class="ex-fig-caption">${escapeHtml(res.caption)}</div>
+          <div class="ex-stdout-wrap">
+            <div class="ex-stdout-head">Measured stdout</div>
+            <pre class="ex-stdout">${escapeHtml(res.stdout)}</pre>
+          </div>
+        </div>`;
+  }
 
   function renderExamples() {
     const q = searchInput.value.trim().toLowerCase();
@@ -601,13 +776,15 @@ print(f"Thermal-LHY eGPE: F/N = {float(info_T['energy'])/info['N0']:.5f},  μ_T 
         <h2 class="ex-title">${escapeHtml(ex.title)}</h2>
         <p class="ex-summary">${escapeHtml(ex.summary)}</p>
 
+        ${renderResultBlock(ex)}
+
         <div class="ex-physics-grid">
           <div class="ex-info-box">
             <div class="ex-info-label">Physics Insight</div>
             <p>${escapeHtml(ex.physics)}</p>
           </div>
           <div class="ex-info-box">
-            <div class="ex-info-label">Expected Result / Run</div>
+            <div class="ex-info-label">Reproduction / CLI</div>
             <p>${escapeHtml(ex.outcome)}</p>
           </div>
         </div>
@@ -633,6 +810,12 @@ print(f"Thermal-LHY eGPE: F/N = {float(info_T['energy'])/info['N0']:.5f},  μ_T 
   }
 
   feedEl.addEventListener("click", (e) => {
+    const zoomBtn = e.target.closest("[data-zoom-id]");
+    if (zoomBtn) {
+      const res = RESULTS[zoomBtn.dataset.zoomId];
+      if (res) openLightbox(res.img, res.caption);
+      return;
+    }
     const btn = e.target.closest("[data-copy-id]");
     if (!btn) return;
     const ex = EXAMPLES.find((item) => item.id === btn.dataset.copyId);

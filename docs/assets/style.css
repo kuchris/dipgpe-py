@@ -1642,6 +1642,153 @@ p code, li code, td code {
   color: var(--ink);
 }
 
+/* Computed Result Figure & Measured Output */
+.ex-result-block {
+  margin: 0 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b1222;
+  box-shadow: var(--shadow-sm);
+}
+
+.ex-result-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #111c33;
+  border-bottom: 1px solid #1e293b;
+  font-size: 0.75rem;
+  color: #cbd5e1;
+}
+
+.ex-result-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.ex-result-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.ex-fig-btn {
+  display: block;
+  width: 100%;
+  padding: 6px;
+  margin: 0;
+  border: 0;
+  background: #0b1222;
+  cursor: zoom-in;
+}
+
+.ex-fig-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.ex-fig-caption {
+  padding: 8px 14px 10px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  background: #0d162a;
+  border-top: 1px solid #1e293b;
+}
+
+.ex-stdout-wrap {
+  border-top: 1px solid #1e293b;
+  background: #070d19;
+}
+
+.ex-stdout-head {
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+  background: #0b1324;
+  border-bottom: 1px solid #17233a;
+}
+
+.ex-stdout {
+  margin: 0;
+  padding: 11px 14px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Click-to-zoom Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 10, 20, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.lightbox-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lightbox-frame {
+  margin: 0;
+  max-width: min(1180px, 95vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lightbox-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: #0b1222;
+}
+
+.lightbox-frame figcaption {
+  text-align: center;
+  font-size: 0.86rem;
+  color: #cbd5e1;
+}
+
 .quickstart-more {
   margin-top: 20px;
   display: flex;
